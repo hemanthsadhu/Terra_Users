@@ -62,28 +62,7 @@ const AccountSettings = () => {
 
     return (
         <div className="flex min-h-screen bg-gray-100">
-            {/* Sidebar */}
-            <aside className="w-64 bg-[#2E7D32] text-white p-6 hidden md:block">
-                <nav className="space-y-2">
-                    {[
-                        "Dashboard",
-                        "My Orders",
-                        "My Plans",
-                        "My Bookings",
-                        "Address Book",
-                        "Account Settings",
-                    ].map((item) => (
-                        <a
-                            key={item}
-                            href="#"
-                            className={`block px-3 py-2 rounded-md hover:bg-green-700 ${item === "Account Settings" && "bg-green-700 font-semibold"
-                                }`}
-                        >
-                            {item}
-                        </a>
-                    ))}
-                </nav>
-            </aside>
+            
 
             {/* Main Section */}
             <main className="flex-1 p-6">

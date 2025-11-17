@@ -1,28 +1,32 @@
 import React, { useState } from "react";
 import { MdOutlineRemoveRedEye } from "react-icons/md";
 import { FaRegEyeSlash } from "react-icons/fa";
+
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
-  const [showPassword, setShowPassword] = useState(false); 
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleLogin = (e) => {
     e.preventDefault();
     setMessage("");
 
-    
     if (!email || !password) {
       setMessage("Please fill in both fields.");
       setIsError(true);
       return;
     }
 
+  
     setMessage("✅ Login successful!");
     setIsError(false);
+
+  
     setEmail("");
     setPassword("");
+    setShowPassword(false); 
   };
 
   return (
@@ -30,10 +34,10 @@ const Login = () => {
       <div className="h-auto w-[300px] sm:w-[500px] md:w-[700px] lg:w-[850px] bg-white/70 backdrop-blur-md border border-green-100 rounded-3xl shadow-2xl flex items-center justify-center hover:shadow-green-300 transition-all duration-300 ease-in-out">
         <div className="w-full max-w-5xl bg-white/90 rounded-xl overflow-hidden flex flex-col md:flex-row">
 
-       
+          {/* LEFT SIDE */}
           <div className="md:w-1/2 bg-gradient-to-b from-[#55af64] to-[#3EBB52] flex flex-col justify-center px-6 sm:px-10 md:px-14 py-10 text-white relative">
             <div className="flex items-center gap-2 mb-6">
-              <div className="w-17 h-17 bg-white/20 rounded-full flex items-center justify-center ">
+              <div className="w-17 h-17 bg-white/20 rounded-full flex items-center justify-center">
                 <img src="/logo.png" alt="Terra Logo" className="w-17 h-17" />
               </div>
               <span className="text-lg sm:text-3xl font-bold ml-3 tracking-wider">
@@ -57,13 +61,14 @@ const Login = () => {
             </div>
           </div>
 
-         
+       
           <div className="md:w-1/2 bg-white flex flex-col justify-center px-6 sm:px-8 md:px-12 py-8 sm:py-10">
             <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-6">
               Login To Your <br /> Account
             </h2>
 
             <form className="flex flex-col gap-4" autoComplete="off" onSubmit={handleLogin}>
+              
               <input
                 type="email"
                 placeholder="Email or Phone Number"
@@ -72,7 +77,7 @@ const Login = () => {
                 className="border border-gray-300 rounded-full px-4 py-3 shadow-sm focus:outline-none focus:ring-4 focus:ring-green-200 focus:border-green-500 transition-all duration-200"
               />
 
-           
+          
               <div className="relative">
                 <input
                   type={showPassword ? "text" : "password"}
@@ -82,9 +87,8 @@ const Login = () => {
                   className="w-full border border-gray-300 rounded-full px-4 py-3 shadow-sm focus:outline-none focus:ring-4 focus:ring-green-200 focus:border-green-500 transition-all duration-200"
                 />
 
-              
                 <span
-                  className="absolute right-4 top-3 cursor-pointer text-gray-500"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-gray-500"
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? <FaRegEyeSlash /> : <MdOutlineRemoveRedEye />}
@@ -95,6 +99,7 @@ const Login = () => {
                 Forgot Password?
               </div>
 
+            
               <button
                 type="submit"
                 className="mt-2 bg-[#3EBB52] text-white rounded-full py-3 text-lg font-medium shadow-md hover:bg-[#34a748] hover:shadow-lg active:scale-95 transition-all duration-200"
@@ -102,11 +107,10 @@ const Login = () => {
                 Login
               </button>
 
+            
               {message && (
                 <p
-                  className={`mt-3 text-sm font-medium text-center ${
-                    isError ? "text-red-600" : "text-green-600"
-                  }`}
+                  className={`mt-3 text-sm font-medium text-center ${isError ? "text-red-600" : "text-green-600"}`}
                 >
                   {message}
                 </p>

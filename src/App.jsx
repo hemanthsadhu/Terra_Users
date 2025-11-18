@@ -1,11 +1,20 @@
-import React from 'react'
+import React from "react";
+import UserDashoard from "./modules/UserDashboard";
+import UserNavbar from "./modules/UserNavbar";
+
+
+
 
 const App = () => {
   return (
-    <div>
+    <>
+      {/* <UserNavbar/> */}
+      <UserDashoard/>
       
-    </div>
-  )
-}
+      
+       
+    </>
+  );
+};
 
-export default App
+export default App;

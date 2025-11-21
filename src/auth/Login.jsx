@@ -71,7 +71,7 @@ const Login = () => {
               
               <input
                 type="email"
-                placeholder="Email or Phone Number"
+                placeholder="Email "
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="border border-gray-300 rounded-full px-4 py-3 shadow-sm focus:outline-none focus:ring-4 focus:ring-green-200 focus:border-green-500 transition-all duration-200"

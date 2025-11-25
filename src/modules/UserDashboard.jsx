@@ -11,6 +11,7 @@ import {
   FaQuestionCircle,
 } from "react-icons/fa";
 import UserNavbar from "./UserNavbar";
+import { Link } from "react-router-dom";
 
 
 export default function Userdashboard() {
@@ -25,29 +26,10 @@ export default function Userdashboard() {
       }}
       className="font-sans min-h-screen w-full"
     >
-      <UserNavbar />
+      {/* <UserNavbar /> */}
       <main className="flex flex-row min-h-[80vh]">
         {/* Sidebar */}
-        <aside className="bg-green-700 text-white min-w-[220px] p-4 flex flex-col min-h-[700px]">
-          <div className="py-3 cursor-pointer rounded-md mb-2 bg-green-800 font-bold w-full text-center flex items-center justify-center gap-2">
-            <FaHome /> Dashboard
-          </div>
-          <div className="py-3 cursor-pointer rounded-md mb-2 hover:bg-green-800 transition w-full text-center flex items-center gap-2 justify-center">
-            <FaShoppingCart /> My Orders
-          </div>
-          <div className="py-3 cursor-pointer rounded-md mb-2 hover:bg-green-800 transition w-full text-center flex items-center gap-2 justify-center">
-            <FaLeaf /> My Plants
-          </div>
-          <div className="py-3 cursor-pointer rounded-md mb-2 hover:bg-green-800 transition w-full text-center flex items-center gap-2 justify-center">
-            <FaCalendarAlt /> My Bookings
-          </div>
-          <div className="py-3 cursor-pointer rounded-md mb-2 hover:bg-green-800 transition w-full text-center flex items-center gap-2 justify-center">
-            <FaAddressBook /> Address Book
-          </div>
-          <div className="py-3 cursor-pointer rounded-md mb-2 hover:bg-green-800 transition w-full text-center flex items-center gap-2 justify-center">
-            <FaCog /> Account Settings
-          </div>
-        </aside>
+
         {/* Dashboard Section */}
         <section className="flex-1 p-5 flex flex-col">
           <h2 className="text-2xl text-green-800 mb-2">
@@ -78,7 +60,7 @@ export default function Userdashboard() {
           </div>
         </section>
       </main>
-      
+
     </div>
   );
 }

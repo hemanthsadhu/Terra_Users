@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { FaArrowLeft, FaFacebookF, FaGoogle, FaApple } from "react-icons/fa";
+import { Link } from "react-router-dom";
 
 const ForgetPassword = () => {
   const [email, setEmail] = useState("");
@@ -56,9 +57,9 @@ const ForgetPassword = () => {
           />
         </div>
 
-        <p className="text-sm text-gray-500 mb-6 cursor-pointer hover:text-[#3EBB52] transition">
+        <Link to='/login' className="text-sm text-gray-500 mb-6 cursor-pointer hover:text-[#3EBB52] transition">
           Back to sign in
-        </p>
+        </Link>
 
         <button
           onClick={handleSend}
@@ -90,9 +91,9 @@ const ForgetPassword = () => {
         </div>
 
         <p className="text-sm text-gray-600 mb-3">Do you have an account?</p>
-        <button className="w-full border border-gray-300 rounded-full py-3 font-medium text-gray-700 hover:border-[#3EBB52] hover:text-[#3EBB52] transition">
+        <Link to='/register' className="w-full flex items-center justify-center border border-gray-300 rounded-full py-3 font-medium text-gray-700 hover:border-[#3EBB52] hover:text-[#3EBB52] transition">
           Sign up
-        </button>
+        </Link>
       </div>
     </div>
   );

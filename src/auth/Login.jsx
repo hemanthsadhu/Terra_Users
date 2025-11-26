@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -34,10 +35,10 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-green-200 via-white to-green-100 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-linear-to-b from-green-200 via-white to-green-100 p-4">
       <div className="h-auto w-[300px] sm:w-[500px] md:w-[700px] lg:w-[850px] bg-white/70 backdrop-blur-md border border-green-100 rounded-3xl shadow-2xl flex items-center justify-center hover:shadow-green-300 transition-all duration-300 ease-in-out">
         <div className="w-full max-w-5xl bg-white/90 rounded-xl overflow-hidden flex flex-col md:flex-row">
-          <div className="md:w-1/2 bg-gradient-to-b from-[#55af64] to-[#3EBB52] flex flex-col justify-center px-6 sm:px-10 md:px-14 py-10 text-white relative">
+          <div className="md:w-1/2 bg-linear-to-b from-[#55af64] to-[#3EBB52] flex flex-col justify-center px-6 sm:px-10 md:px-14 py-10 text-white relative">
             <div className="flex items-center gap-2 mb-6">
               <div className="w-17 h-17 bg-white/20 rounded-full flex items-center justify-center ">
                 <img src="/logo.png" alt="Terra Logo" className="w-17 h-17" />
@@ -105,9 +106,9 @@ const Login = () => {
                 </p> */}
               </div>
 
-              <div className="text-sm text-[#3EBB52] hover:underline self-start cursor-pointer">
+              <Link to='/forgotpassword' className="text-sm text-[#3EBB52] hover:underline self-start cursor-pointer">
                 Forgot Password?
-              </div>
+              </Link>
 
               <button
                 type="submit"
@@ -128,9 +129,9 @@ const Login = () => {
 
               <p className="text-sm text-gray-600 mt-4 text-center md:text-left">
                 Don’t have an account?{" "}
-                <a href="#" className="text-[#3EBB52] hover:underline">
+                <Link to="/register" className="text-[#3EBB52] hover:underline">
                   Sign up
-                </a>
+                </Link>
               </p>
             </form>
           </div>

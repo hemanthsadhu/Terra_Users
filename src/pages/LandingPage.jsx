@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import landing_bg from '../assets/Langing_Bg_img.jpg';
 import NavBar from './NavBar';
+
+import UserNavbar from '../modules/UserNavbar';
 import CatGenImg from '../assets/CatGenImg.png';
 import DogGenImg from '../assets/DogGenImg.png';
 import ProductList from './ProductList';
@@ -28,6 +30,7 @@ const LandingPage = () => {
                     </div>
                     <div className='sticky top-1'>
                         <NavBar />
+                        {/* <UserNavbar/> */}
                     </div>
                 </div>
 

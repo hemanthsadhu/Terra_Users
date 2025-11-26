@@ -29,9 +29,9 @@ const MyOrder = () => {
   ];
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-[#E9FCE9] via-[#DFF9DF] to-[#F4FFF4] p-6">
+    <div className="min-h-screen w-full bg-linear-to-br from-[#E9FCE9] via-[#DFF9DF] to-[#F4FFF4] p-6">
       {/* Page Title */}
-      <h1 className="text-center mb-8 text-3xl sm:text-4xl font-extrabold uppercase tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-green-600 via-green-500 to-green-700">
+      <h1 className="text-center mb-8 text-3xl sm:text-4xl font-extrabold uppercase tracking-widest text-transparent bg-clip-text bg-linear-to-r from-green-600 via-green-500 to-green-700">
         My Bookings
       </h1>
 

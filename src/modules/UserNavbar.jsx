@@ -6,6 +6,7 @@ import {
   FaShoppingCart,
   FaHeart,
 } from "react-icons/fa";
+import { Link } from "react-router-dom";
 
 function TerraNavbar() {
   const [hovered, setHovered] = useState("");
@@ -13,10 +14,10 @@ function TerraNavbar() {
   return (
     <header className="bg-[#9AE69A] flex flex-col md:flex-row items-center justify-between px-4 py-2 min-h-[54px] w-full shadow">
       {/* Logo + Brand Name */}
-      <span className="font-bold text-2xl flex items-center gap-2 mb-2 md:mb-0">
+      <Link to='/' className="font-bold text-2xl flex items-center gap-2 mb-2 md:mb-0">
         <img src="/public/navlogo.png" alt="Terra Logo" className="h-8 w-8" />
         TERRA
-      </span>
+      </Link>
 
       {/* Main Nav & Icons */}
       <div className="flex flex-col md:flex-row flex-1 items-center justify-between w-full max-w-6xl">
@@ -117,7 +118,7 @@ function TerraNavbar() {
           <input
             type="text"
             placeholder="Search..."
-            className="w-[140px] sm:w-[180px] md:w-[240px] lg:w-[320px] bg-gray-200 text-gray-700 rounded-full pl-4 py-2 border border-gray-300"
+            className="w-[140px] sm:w-[180px] md:w-60 lg:w-[320px] bg-gray-200 text-gray-700 rounded-full pl-4 py-2 border border-gray-300"
           />
           <FaHeart className="text-lg sm:text-xl md:text-2xl text-gray-800 cursor-pointer" />
           <FaShoppingCart className="text-lg sm:text-xl md:text-2xl text-gray-800 cursor-pointer" />

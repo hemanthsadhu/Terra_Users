@@ -6,21 +6,30 @@ import { FiUsers } from "react-icons/fi";
 import { SlHandbag } from "react-icons/sl";
 import { IoIosMenu } from "react-icons/io";
 import { FaAngleDown } from "react-icons/fa";
+import { Link, useNavigate } from 'react-router-dom';
 
 const NavBar = () => {
     let [menu, setMenu] = useState(false);
+    let navigate = useNavigate();
+    let [user,setUser] = useState();
     let handleMenu = () => {
         menu ? setMenu(false) : setMenu(true);
     }
+
+    let handleUserIcon = ()=>{
+        user!=null?navigate('/usersdashboard'):navigate("/login")
+    }
+
+
     return (
         <>
             <section onClick={() => { menu == true ? setMenu(false) : "" }}>
                 <nav className='bg-white h-20 flex items-center justify-between px-10'>
                     {/* Logo */}
-                    <div className='flex gap-2 items-center'>
+                    <Link to='/' className='flex gap-2 items-center'>
                         <img src={Terra_logo} className='h-12 z-20' alt="" />
                         <h1 className='text-2xl font-bold z-20'>TERRA</h1>
-                    </div>
+                    </Link>
                     {/* Navigation Links */}
                     <div>
                         <ul className='hidden z-20 md:hidden lg:flex gap-10'>
@@ -39,7 +48,7 @@ const NavBar = () => {
                     {/* Profile, cart favourite icons */}
                     <div className='hidden md:hidden lg:flex gap-7'>
                         <MdFavoriteBorder className='text-2xl text-[#34C759] cursor-pointer' />
-                        <FiUsers className='text-2xl text-[#34C759] cursor-pointer' />
+                        <FiUsers className='text-2xl text-[#34C759] cursor-pointer' onClick={handleUserIcon} />
                         <SlHandbag className='text-2xl text-[#34C759] cursor-pointer' />
                     </div>
                     <div className='lg:hidden sm:hidden md:flex'>

@@ -1,22 +1,18 @@
 import React, { useState } from "react";
 import { MdOutlineRemoveRedEye } from "react-icons/md";
 import { FaRegEyeSlash } from "react-icons/fa";
+import { Link } from "react-router-dom"; // ✅ Added Link
 import pic1 from "../../public/pic1.png";
 import pic2 from "../../public/pic2.png";
-// import GenerateOtp from "./GenerateOtp";
 
 const Register = () => {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
-
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
   const [termsAccepted, setTermsAccepted] = useState(false);
-
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
 
@@ -51,21 +47,26 @@ const Register = () => {
     }
 
     setMessage("Account created successfully!");
+
+    // ✅ Clear all input fields after successful registration
+    setFullName("");
+    setEmail("");
+    setPassword("");
+    setConfirmPassword("");
+    setTermsAccepted(false);
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-linear-to-b from-green-200 via-white to-green-100 p-4">
       <div className="w-full max-w-[1100px] bg-white/70 backdrop-blur-md border border-green-100 rounded-3xl shadow-2xl">
         <div className="flex flex-col md:flex-row overflow-hidden rounded-xl">
-          
-          {/* LEFT SIDE (unchanged) */}
+          {/* LEFT SIDE */}
           <div className="md:w-1/2 bg-linear-to-b from-[#55af64] to-[#3EBB52] p-8 md:p-12 text-white flex flex-col justify-center gap-6">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
                 <img src={pic1} alt="" className="w-8 h-8" />
               </div>
               <span className="text-xl md:text-3xl font-bold tracking-wider">
-               
                 TERRA
               </span>
             </div>
@@ -90,8 +91,6 @@ const Register = () => {
             </h2>
 
             <form className="flex flex-col gap-4" onSubmit={handleCreateAccount}>
-
-              {/* Full Name */}
               <input
                 type="text"
                 placeholder="Enter Your Full name"
@@ -100,7 +99,6 @@ const Register = () => {
                 className="w-full border border-green-200 rounded-full px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-200"
               />
 
-              {/* Email */}
               <input
                 type="email"
                 placeholder="Enter Email"
@@ -109,7 +107,6 @@ const Register = () => {
                 className="w-full border border-green-200 rounded-full px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-200"
               />
 
-              {/* Password */}
               <div className="relative">
                 <input
                   type={showPassword ? "text" : "password"}
@@ -126,7 +123,6 @@ const Register = () => {
                 </span>
               </div>
 
-              {/* Confirm Password */}
               <div className="relative">
                 <input
                   type={showConfirmPassword ? "text" : "password"}
@@ -143,7 +139,6 @@ const Register = () => {
                 </span>
               </div>
 
-              {/* Terms */}
               <label className="flex items-start gap-3 mt-2">
                 <input
                   type="checkbox"
@@ -151,28 +146,26 @@ const Register = () => {
                   onChange={(e) => setTermsAccepted(e.target.checked)}
                 />
                 <span className="text-xs text-gray-600">
-                   I agree to the <a href="" className="text-[#3EBB52]">Terms</a> &{" "} 
+                  I agree to the <a href="" className="text-[#3EBB52]">Terms</a> &{" "}
                   <a href="" className="text-[#3EBB52]">Privacy Policy</a>
                 </span>
               </label>
 
-              {/* Message */}
               {message && (
                 <p className={`text-sm text-center ${isError ? "text-red-500" : "text-green-600"}`}>
                   {message}
                 </p>
               )}
 
-              {/* Submit */}
               <button className="mt-3 bg-linear-to-r from-[#3EBB52] to-[#5fd176] text-white rounded-full py-3 text-lg font-medium shadow-md">
                 Create Account
               </button>
 
               <p className="text-sm text-center text-gray-600">
                 Already have an account?{" "}
-                <a className="text-[#3EBB52] hover:underline" href="#">
+                <Link to="/login" className="text-[#3EBB52] hover:underline">
                   Login
-                </a>
+                </Link>
               </p>
             </form>
           </div>

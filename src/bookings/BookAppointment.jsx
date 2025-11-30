@@ -17,42 +17,17 @@ const BookAppointment = ({ setPage, onAddBooking }) => {
   const [showDates, setShowDates] = useState(false);
 
   const handleSubmit = () => {
+    if (!form.date || !form.time) {
+      alert("Please select both date and time");
+      return;
+    }
     onAddBooking(form);
   };
 
-
-  const today = new Date();
-  const upcomingDates = Array.from({ length: 7 }, (_, i) => {
-    const date = new Date();
-    date.setDate(today.getDate() + i);
-    const options = { day: "numeric", month: "short" };
-    return date.toLocaleDateString("en-US", options); 
-  });
-
- 
-  const allTimeSlots = ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00"];
-
- 
-  const getAvailableTimes = () => {
-    const now = new Date();
-    if (form.date === today.toLocaleDateString("en-US", { day: "numeric", month: "short" })) {
-      today
-      return allTimeSlots.filter((t) => {
-        const [hour, minute] = t.split(":").map(Number);
-        return hour > now.getHours() || (hour === now.getHours() && minute > now.getMinutes());
-      });
-    }
-    return allTimeSlots; 
-  };
-
-  const availableTimes = getAvailableTimes();
-
   return (
-    <>
-   
-    <div className="min-h-screen ">
+    <div className="min-h-screen">
       <div
-        className="flex items-center gap-2 cursor-pointer  text-green-800 hover:text-green-600 transition"
+        className="flex items-center gap-2 cursor-pointer text-green-800 hover:text-green-600 transition"
         onClick={() => setPage("empty")}
       >
         <IoArrowBack size={22} />
@@ -61,10 +36,12 @@ const BookAppointment = ({ setPage, onAddBooking }) => {
 
       <br /><br />
 
-      <div className="max-w-5xl mx-auto  bg-orange-100 p-6 rounded-2xl shadow-2xl">
-      <h1 className="text-4xl font-extrabold text-center mt-4 mb-6 text-green-800 tracking-wide drop-shadow-md">
-        Book Appointment
-      </h1> 
+      <div className="max-w-5xl mx-auto bg-red-100 p-6 rounded-2xl shadow-2xl">
+        <h1 className="text-4xl font-extrabold text-center mt-4 mb-6 text-green-800 tracking-wide drop-shadow-md">
+          Book Appointment
+        </h1>
+
+      
         <div className="grid grid-cols-1 md:grid-cols-2 gap-20">
           <img src={Appoinment1} alt="doctor" className="rounded-xl w-full shadow-md" />
 
@@ -104,56 +81,69 @@ const BookAppointment = ({ setPage, onAddBooking }) => {
           </div>
         </div>
 
+      
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6 items-center">
-          <img src={App2} alt="calendar" className="rounded-xl shadow-md w-full" />
 
+         
+          <div className="w-full h-80 flex items-center justify-center">
+            {showDates ? (
+              <div className="flex flex-col items-center w-full h-full bg-white border border-green-300 p-5 rounded-xl shadow-md">
+                <h2 className="font-bold text-green-800 mb-2">Select Date</h2>
+                <input
+                  type="date"
+                  className="border p-2 rounded-md shadow-sm w-64"
+                  min={new Date().toISOString().split("T")[0]}
+                  value={form.date}
+                  onChange={(e) => setForm({ ...form, date: e.target.value })}
+                />
+              </div>
+            ) : (
+              <img src={App2} alt="calendar" className="rounded-xl shadow-md w-full h-full object-cover" />
+            )}
+          </div>
+
+         
           <div className="bg-green-50 border border-green-300 p-5 rounded-xl shadow-md">
-            <h2 className="text-center font-bold text-lg text-green-800 mb-3">Timings</h2>
+            <h2 className="text-center font-bold text-3xl text-green-800 mb-3">Timings</h2>
 
-            <p className="font-semibold text-green-700">Select Time</p>
-            <div className="grid grid-cols-4 gap-2 mt-2">
-              {availableTimes.length === 0 ? (
-                <p className="text-red-500 col-span-4 text-center">No available times for today</p>
-              ) : (
-                availableTimes.map((time) => (
-                  <button
-                    key={time}
-                    onClick={() => setForm({ ...form, time })}
-                    className={`border px-2 py-1 rounded-md text-sm transition ${
-                      form.time === time ? "bg-green-600 text-white scale-105" : "hover:bg-green-500 hover:text-white"
-                    }`}
-                  >
-                    {time}
-                  </button>
-                ))
-              )}
+            {/* TODAY */}
+            <p className="font-semibold text-xl text-green-700 mb-2">Today</p>
+            <div className="grid grid-cols-3 gap-3 mb-4">
+              {["10am", "11am", "12pm", "1pm", "2pm"].map((time) => (
+                <button
+                  key={time}
+                  onClick={() => setForm({ ...form, time })}
+                  className={`px-4 py-2 rounded-lg border border-green-800 font-semibold transition
+                    ${form.time === time ? "bg-green-600 text-white" : "bg-green-200 hover:bg-green-300"}
+                  `}
+                >
+                  {time}
+                </button>
+              ))}
+            </div>
+
+            {/* TOMORROW */}
+            <p className="font-semibold text-xl text-green-700 mb-2">Tomorrow</p>
+            <div className="grid grid-cols-3 gap-3 mb-4">
+              {["10am", "11am", "12pm", "1pm", "2pm"].map((time) => (
+                <button
+                  key={time}
+                  onClick={() => setForm({ ...form, time })}
+                  className={`px-4 py-2 rounded-lg border border-green-800 font-semibold transition
+                    ${form.time === time ? "bg-green-600 text-white" : "bg-green-200 hover:bg-green-300"}
+                  `}
+                >
+                  {time}
+                </button>
+              ))}
             </div>
 
             <button
               onClick={() => setShowDates(!showDates)}
-              className="text-green-700 underline mt-3 block mx-auto hover:text-green-900 font-semibold"
+              className="bg-green-600 hover:bg-green-700 text-white w-full py-3 mt-2 rounded-lg flex items-center justify-center gap-2 font-bold"
             >
               Pick Another Day
             </button>
-
-            {showDates && (
-              <div className="mt-4 p-3 rounded-lg bg-white shadow-inner border border-green-200">
-                <p className="font-semibold text-green-700 mb-2">Select Date</p>
-                <div className="grid grid-cols-3 gap-2">
-                  {upcomingDates.map((date) => (
-                    <button
-                      key={date}
-                      onClick={() => setForm({ ...form, date })}
-                      className={`border px-2 py-1 rounded-md text-sm transition ${
-                        form.date === date ? "bg-green-600 text-white scale-110" : "hover:bg-green-500 hover:text-white"
-                      }`}
-                    >
-                      {date}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         </div>
 
@@ -171,7 +161,6 @@ const BookAppointment = ({ setPage, onAddBooking }) => {
         </button>
       </div>
     </div>
-    </>
   );
 };
 

@@ -30,8 +30,7 @@ const Verification = () => {
 
   const handleVerify = () => {
     const otp = inputs.current.map((input) => input.value).join("");
-    setMessage(""); // clear previous message
-
+    setMessage(""); 
     if (otp.length < 4) {
       setMessage("Please enter the full 4-digit OTP.");
       setIsError(true);
@@ -98,7 +97,7 @@ const Verification = () => {
           Verify
         </button>
 
-        {/* ✅ Inline Message (no alerts) */}
+    
         {message && (
           <p
             className={`mt-3 text-sm font-medium text-center ${

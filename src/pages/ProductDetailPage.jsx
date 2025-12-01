@@ -1,0 +1,369 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { FaHeart, FaShippingFast, FaTruck, FaStar } from 'react-icons/fa';
+import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
+import RelatedProducts from '../components/RelatedProducts';
+
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+
+function ProductDetailPage() {
+  const { productId } = useParams();
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+  const { addToCart } = useCart();
+  
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [quantity, setQuantity] = useState(1);
+  const [activeTab, setActiveTab] = useState('description');
+  const [addingToCart, setAddingToCart] = useState(false);
+
+  useEffect(() => {
+    fetchProductDetail();
+  }, [productId]);
+
+  
+  const fetchProductDetail = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      const response = await fetch(`${BASE_URL}/api/search/products/${productId}`);
+      const result = await response.json();
+
+      console.log('📦 Product Detail Response:', result);
+
+      if (result.success && result.data) {
+        setProduct(result.data);
+        setSelectedImage(result.data.primaryImage);
+      } else {
+        throw new Error(result.message || 'Product not found');
+      }
+    } catch (err) {
+      console.error('❌ Error:', err);
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleQuantityChange = (type) => {
+    if (type === 'increase') {
+      setQuantity(prev => prev + 1);
+    } else if (type === 'decrease' && quantity > 1) {
+      setQuantity(prev => prev - 1);
+    }
+  };
+
+  const calculateDiscountPercentage = () => {
+    if (!product?.discountPrice || !product?.price) return 0;
+    const discount = ((product.price - product.discountPrice) / product.price) * 100;
+    return Math.round(discount);
+  };
+
+  // ✅ ADD TO CART HANDLER (debugging-enhanced)
+  const handleAddToCart = async () => {
+    if (!isAuthenticated) {
+      alert('Please login to add items to cart');
+      navigate('/login');
+      return;
+    }
+
+    try {
+      setAddingToCart(true);
+      console.log('🛒 Adding to cart:', { productId: product.id, quantity });
+      
+      await addToCart(product.id, quantity);
+      
+      console.log('✅ Item added successfully!');
+      alert('✅ Product added to cart!');
+      
+      // Optional: Force refresh cart count
+      setTimeout(() => {
+        window.location.reload();
+      }, 500);
+    } catch (error) {
+      console.error('❌ Error adding to cart:', error);
+      alert('❌ Failed to add to cart. Please try again.');
+    } finally {
+      setAddingToCart(false);
+    }
+  };
+
+  // ✅ BUY NOW HANDLER
+  const handleBuyNow = async () => {
+    if (!isAuthenticated) {
+      alert('Please login to proceed');
+      navigate('/login');
+      return;
+    }
+
+    try {
+      setAddingToCart(true);
+      await addToCart(product.id, quantity);
+      navigate('/cart'); // Redirect to cart page
+    } catch (error) {
+      console.error('Error:', error);
+      alert('❌ Failed to proceed. Please try again.');
+    } finally {
+      setAddingToCart(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-green-600"></div>
+      </div>
+    );
+  }
+
+  if (error || !product) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen">
+        <h2 className="text-2xl font-bold text-gray-800 mb-4">Product Not Found</h2>
+        <button
+          onClick={() => navigate('/products')}
+          className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+        >
+          Browse Products
+        </button>
+      </div>
+    );
+  }
+
+  
+
+  return (
+    <div className="bg-white">
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        {/* Product Detail Section */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+          {/* Left: Image Gallery */}
+          <div className="space-y-4">
+            {/* Main Image */}
+            <div className="bg-gray-100 rounded-lg overflow-hidden aspect-square">
+              <img
+                src={selectedImage || product.primaryImage || '/placeholder-product.png'}
+                alt={product.name}
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  e.target.src = '/placeholder-product.png';
+                }}
+              />
+            </div>
+
+            {/* Thumbnail Images */}
+            {product.images && product.images.length > 0 && (
+              <div className="flex gap-2 overflow-x-auto">
+                {product.images.map((image, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setSelectedImage(image)}
+                    className={`flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden border-2 ${
+                      selectedImage === image ? 'border-green-600' : 'border-gray-200'
+                    }`}
+                  >
+                    <img
+                      src={image}
+                      alt={`${product.name} ${index + 1}`}
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        e.target.src = '/placeholder-product.png';
+                      }}
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Right: Product Info */}
+          <div className="space-y-6">
+            {/* Product Name */}
+            <h1 className="text-3xl font-bold text-gray-900">{product.name}</h1>
+
+            {/* Description */}
+            <div className="text-gray-600">
+              <p className="font-semibold mb-2">Description:</p>
+              <p className="leading-relaxed">{product.description}</p>
+              {product.detailedDescription && (
+                <button className="text-green-600 hover:underline mt-2">
+                  ...read more
+                </button>
+              )}
+            </div>
+
+            {/* Price Section */}
+            <div className="border-t border-b border-gray-200 py-4">
+              <div className="flex items-center gap-4 mb-2">
+                <span className="text-3xl font-bold text-green-600">
+                  ₹{product.effectivePrice || product.price}
+                </span>
+                {product.discountPrice && (
+                  <>
+                    <span className="text-xl text-gray-400 line-through">
+                      ₹{product.price}
+                    </span>
+                    <span className="bg-red-100 text-red-600 px-3 py-1 rounded-full font-bold text-sm">
+                      {calculateDiscountPercentage()}% Off
+                    </span>
+                  </>
+                )}
+              </div>
+              {product.discountPrice && (
+                <p className="text-sm text-gray-500">
+                  Original price: <span className="line-through">₹{product.price}</span>
+                </p>
+              )}
+            </div>
+
+            {/* Shipping & Delivery Info */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-3 text-gray-700">
+                <FaShippingFast className="text-green-600 text-xl" />
+                <span className="font-semibold">You have got FREE SHIPPING</span>
+              </div>
+              <div className="flex items-center gap-3 text-gray-700">
+                <FaTruck className="text-green-600 text-xl" />
+                <span>
+                  Estimated Delivery: <span className="font-semibold">Monday 17 November - Tuesday 25 November</span>
+                </span>
+              </div>
+            </div>
+
+            {/* Add to Wishlist */}
+            <button className="flex items-center gap-2 text-gray-700 hover:text-red-500 transition-colors">
+              <FaHeart className="text-xl" />
+              <span className="font-semibold">Add to wishlist</span>
+            </button>
+
+            {/* Quantity Selector */}
+            <div className="flex items-center gap-4">
+              <span className="font-semibold text-gray-700">Quantity</span>
+              <div className="flex items-center border border-gray-300 rounded-lg">
+                <button
+                  onClick={() => handleQuantityChange('decrease')}
+                  className="px-4 py-2 hover:bg-gray-100 text-xl font-bold"
+                  disabled={quantity <= 1}
+                >
+                  -
+                </button>
+                <span className="px-6 py-2 border-x border-gray-300 font-semibold">
+                  {quantity}
+                </span>
+                <button
+                  onClick={() => handleQuantityChange('increase')}
+                  className="px-4 py-2 hover:bg-gray-100 text-xl font-bold"
+                >
+                  +
+                </button>
+              </div>
+              <span className={`font-semibold ${product.isInStock ? 'text-green-600' : 'text-red-600'}`}>
+                {product.availabilityStatus || (product.isInStock ? 'In Stock' : 'Out of Stock')}
+              </span>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="space-y-3">
+              <button
+                onClick={handleAddToCart}
+                disabled={!product.isInStock || addingToCart}
+                className="w-full bg-white border-2 border-green-600 text-green-600 py-3 rounded-lg font-semibold hover:bg-green-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {addingToCart ? 'Adding...' : 'Add to cart'}
+              </button>
+              <button
+                onClick={handleBuyNow}
+                disabled={!product.isInStock || addingToCart}
+                className="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {addingToCart ? 'Processing...' : 'Buy now'}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Tabs Section */}
+        <div className="mb-12">
+          {/* Tab Headers */}
+          <div className="flex border-b border-gray-200 mb-6">
+            <button
+              onClick={() => setActiveTab('description')}
+              className={`px-6 py-3 font-semibold ${
+                activeTab === 'description'
+                  ? 'text-green-600 border-b-2 border-green-600'
+                  : 'text-gray-600 hover:text-gray-800'
+              }`}
+            >
+              Description
+            </button>
+            <button
+              onClick={() => setActiveTab('reviews')}
+              className={`px-6 py-3 font-semibold flex items-center gap-2 ${
+                activeTab === 'reviews'
+                  ? 'text-green-600 border-b-2 border-green-600'
+                  : 'text-gray-600 hover:text-gray-800'
+              }`}
+            >
+              Reviews
+              <div className="flex items-center">
+                <FaStar className="text-yellow-400 text-sm" />
+                <FaStar className="text-yellow-400 text-sm" />
+                <FaStar className="text-yellow-400 text-sm" />
+                <FaStar className="text-gray-300 text-sm" />
+                <FaStar className="text-gray-300 text-sm" />
+                <span className="ml-1 text-sm">Avg</span>
+              </div>
+            </button>
+          </div>
+
+          {/* Tab Content */}
+          <div className="bg-gray-50 rounded-lg p-6">
+            {activeTab === 'description' ? (
+              <div className="space-y-4">
+                <div>
+                  <h3 className="font-bold text-gray-900 mb-2">Key Features and Benefits</h3>
+                  {product.specifications ? (
+                    <pre className="whitespace-pre-wrap text-gray-700">
+                      {product.specifications}
+                    </pre>
+                  ) : (
+                    <p className="text-gray-700">{product.detailedDescription || product.description}</p>
+                  )}
+                </div>
+                <div>
+                  <h3 className="font-bold text-gray-900 mb-2">How to care for your plant?</h3>
+                  <p className="text-gray-700">
+                    {product.detailedDescription || 'Care instructions not available.'}
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <h3 className="font-bold text-gray-900 mb-4">Reviews</h3>
+                <p className="text-gray-600 mb-4">
+                  There are no reviews yet.
+                </p>
+                <p className="text-gray-600">
+                  Only logged in customers who have purchased this product may leave a review.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Related Products */}
+        <RelatedProducts 
+          currentProductId={product.id} 
+          category={product.category}
+        />
+      </div>
+    </div>
+  );
+}
+
+export default ProductDetailPage;

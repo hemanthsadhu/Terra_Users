@@ -1,15 +1,2 @@
-import React from "react";
-import { Outlet } from "react-router-dom";
-
-
-
-
-const App = () => {
-  return (
-    <>
-      <Outlet/> 
-    </>
-  );
-};
-
+const App = () => null;
 export default App;

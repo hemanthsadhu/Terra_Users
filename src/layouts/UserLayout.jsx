@@ -1,4 +1,5 @@
-import React from 'react'
+import React from "react";
+import { Outlet, NavLink } from "react-router-dom";
 import {
   FaHome,
   FaShoppingCart,
@@ -6,52 +7,108 @@ import {
   FaCalendarAlt,
   FaAddressBook,
   FaCog,
-  FaQuestionCircle,
 } from "react-icons/fa";
-import UserNavbar from '../modules/UserNavbar.jsx';
-import { Link, Outlet } from "react-router-dom";
 
-const UserLayout = () => {
-    return (
-        <div>
-            <UserNavbar/>
-            <main className='flex'>
-                <aside className="bg-green-700 text-white min-w-[220px] p-4 flex flex-col min-h-[700px]">
-                    <Link to='/usersdashboard'>
-                        <div className="py-3 cursor-pointer rounded-md mb-2 bg-green-800 font-bold w-full text-center flex items-center justify-center gap-2">
-                            <FaHome /> Dashboard
-                        </div>
-                    </Link>
-                    <Link to='/usersdashboard/myorders'>
-                        <div className="py-3 cursor-pointer rounded-md mb-2 hover:bg-green-800 transition w-full text-center flex items-center gap-2 justify-center">
-                            <FaShoppingCart /> My Orders
-                        </div>
-                    </Link>
-                    <Link to='/usersdashboard/myplants'>
-                        <div className="py-3 cursor-pointer rounded-md mb-2 hover:bg-green-800 transition w-full text-center flex items-center gap-2 justify-center">
-                            <FaLeaf /> My Plants
-                        </div>
-                    </Link>
-                    <Link to='/usersdashboard/mybookings'>
-                        <div className="py-3 cursor-pointer rounded-md mb-2 hover:bg-green-800 transition w-full text-center flex items-center gap-2 justify-center">
-                            <FaCalendarAlt /> My Bookings
-                        </div>
-                    </Link>
-                    <Link to='/usersdashboard/address'>
-                        <div className="py-3 cursor-pointer rounded-md mb-2 hover:bg-green-800 transition w-full text-center flex items-center gap-2 justify-center">
-                            <FaAddressBook /> Address Book
-                        </div>
-                    </Link>
-                    <Link to='/usersdashboard/accountsettings'>
-                        <div className="py-3 cursor-pointer rounded-md mb-2 hover:bg-green-800 transition w-full text-center flex items-center gap-2 justify-center">
-                            <FaCog /> Account Settings
-                        </div>
-                    </Link>
-                </aside>
-                <Outlet/>
-            </main>
+export default function UserLayout() {
+  return (
+    <div className="flex min-h-screen bg-gray-50">
+      {/* Sidebar */}
+      <aside className="w-64 bg-white shadow-lg">
+        <div className="p-6">
+          <h2 className="text-xl font-bold text-green-800 mb-6">Dashboard</h2>
+          <nav className="space-y-2">
+            <NavLink
+              to="/usersdashboard"
+              end
+              className={({ isActive }) =>
+                `flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
+                  isActive
+                    ? "bg-green-100 text-green-700 font-semibold"
+                    : "text-gray-700 hover:bg-gray-100"
+                }`
+              }
+            >
+              <FaHome />
+              <span>Overview</span>
+            </NavLink>
+
+            <NavLink
+              to="/usersdashboard/myorders"
+              className={({ isActive }) =>
+                `flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
+                  isActive
+                    ? "bg-green-100 text-green-700 font-semibold"
+                    : "text-gray-700 hover:bg-gray-100"
+                }`
+              }
+            >
+              <FaShoppingCart />
+              <span>My Orders</span>
+            </NavLink>
+
+            <NavLink
+              to="/usersdashboard/myplants"
+              className={({ isActive }) =>
+                `flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
+                  isActive
+                    ? "bg-green-100 text-green-700 font-semibold"
+                    : "text-gray-700 hover:bg-gray-100"
+                }`
+              }
+            >
+              <FaLeaf />
+              <span>My Plants</span>
+            </NavLink>
+
+            <NavLink
+              to="/usersdashboard/mybookings"
+              className={({ isActive }) =>
+                `flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
+                  isActive
+                    ? "bg-green-100 text-green-700 font-semibold"
+                    : "text-gray-700 hover:bg-gray-100"
+                }`
+              }
+            >
+              <FaCalendarAlt />
+              <span>My Bookings</span>
+            </NavLink>
+
+            <NavLink
+              to="/usersdashboard/address"
+              className={({ isActive }) =>
+                `flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
+                  isActive
+                    ? "bg-green-100 text-green-700 font-semibold"
+                    : "text-gray-700 hover:bg-gray-100"
+                }`
+              }
+            >
+              <FaAddressBook />
+              <span>Addresses</span>
+            </NavLink>
+
+            <NavLink
+              to="/usersdashboard/accountsettings"
+              className={({ isActive }) =>
+                `flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
+                  isActive
+                    ? "bg-green-100 text-green-700 font-semibold"
+                    : "text-gray-700 hover:bg-gray-100"
+                }`
+              }
+            >
+              <FaCog />
+              <span>Settings</span>
+            </NavLink>
+          </nav>
         </div>
-    )
-}
+      </aside>
 
-export default UserLayout
+      {/* Main Content Area */}
+      <main className="flex-1">
+        <Outlet />
+      </main>
+    </div>
+  );
+}

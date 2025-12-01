@@ -1,84 +1,295 @@
-import React, { useState } from 'react';
-import Terra_logo from '../assets/Terra_Logo.png';
-import { HiOutlineSearch } from "react-icons/hi";
-import { MdFavoriteBorder } from "react-icons/md";
-import { FiUsers } from "react-icons/fi";
-import { SlHandbag } from "react-icons/sl";
-import { IoIosMenu } from "react-icons/io";
-import { FaAngleDown } from "react-icons/fa";
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useRef, useEffect } from "react";
+import {
+  FaChevronDown,
+  FaUserCircle,
+  FaShoppingCart,
+  FaHeart,
+  FaUser,
+  FaBox,
+  FaCog,
+  FaSignOutAlt,
+  FaSignInAlt
+} from "react-icons/fa";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { useCart } from "../context/CartContext"; // ✅ ADD THIS
+import { CATEGORY_MAP, buildProductUrl } from "../utils/categoryMapping";
 
-const NavBar = () => {
-    let [menu, setMenu] = useState(false);
-    let navigate = useNavigate();
-    let [user,setUser] = useState();
-    let handleMenu = () => {
-        menu ? setMenu(false) : setMenu(true);
+
+function TerraNavbar() {
+  const [hovered, setHovered] = useState("");
+  const [showUserMenu, setShowUserMenu] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const { isAuthenticated, user, logout } = useAuth();
+  const { cartCount } = useCart(); // ✅ ADD THIS
+  const navigate = useNavigate();
+  const userMenuRef = useRef(null);
+  const dropdownTimerRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
+        setShowUserMenu(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      navigate(`/products?search=${encodeURIComponent(searchQuery)}`);
     }
+  };
 
-    let handleUserIcon = ()=>{
-        user!=null?navigate('/usersdashboard'):navigate("/login")
+  const handleLogout = () => {
+    try {
+      console.log('🔓 Logging out...');
+      setShowUserMenu(false);
+      logout();
+      setTimeout(() => {
+        window.location.href = '/login';
+      }, 100);
+    } catch (error) {
+      console.error('Logout error:', error);
+      window.location.href = '/login';
     }
+  };
 
+  const handleCategoryClick = (category, subcategory = null) => {
+    const url = buildProductUrl(category, subcategory);
+    navigate(url);
+    setHovered("");
+  };
+
+  const handleMouseEnter = (category) => {
+    if (dropdownTimerRef.current) {
+      clearTimeout(dropdownTimerRef.current);
+    }
+    setHovered(category);
+  };
+
+  const handleMouseLeave = () => {
+    dropdownTimerRef.current = setTimeout(() => {
+      setHovered("");
+    }, 200);
+  };
+
+  const renderDropdownMenu = (categoryKey) => {
+    const category = CATEGORY_MAP[categoryKey];
 
     return (
-        <>
-            <section onClick={() => { menu == true ? setMenu(false) : "" }}>
-                <nav className='bg-white h-20 flex items-center justify-between px-10'>
-                    {/* Logo */}
-                    <Link to='/' className='flex gap-2 items-center'>
-                        <img src={Terra_logo} className='h-12 z-20' alt="" />
-                        <h1 className='text-2xl font-bold z-20'>TERRA</h1>
-                    </Link>
-                    {/* Navigation Links */}
-                    <div>
-                        <ul className='hidden z-20 md:hidden lg:flex gap-10'>
-                            <li className='cursor-pointer hover:underline transition-all flex items-center gap-1'>Pets <FaAngleDown /></li>
-                            <li className='cursor-pointer hover:underline transition-all flex items-center gap-1'>Plants <FaAngleDown /></li>
-                            <li className='cursor-pointer hover:underline transition-all flex items-center gap-1'>Aquatic <FaAngleDown /></li>
-                            <li className='cursor-pointer hover:underline transition-all flex items-center gap-1'>Service <FaAngleDown /></li>
-                        </ul>
-                    </div>
-                    {/* Search Input */}
-                    <div className='relative z-20 hidden sm:block'>
-                        <input className='w-90 rounded-full px-5 focus:outline-0 focus:ring-1 py-2 bg-[#C7D1C7] text-green-500 ' type="text" name='search' placeholder='Search.' />
-                        <HiOutlineSearch className='text-[#34C759] absolute right-6 top-3.5 ' />
-                    </div>
+      <div
+        className="absolute left-0 mt-0 w-64 bg-white rounded-lg shadow-xl py-2 z-50 border border-gray-200"
+        onMouseEnter={() => handleMouseEnter(categoryKey)}
+        onMouseLeave={handleMouseLeave}
+      >
+        <div className="px-4 py-2 text-green-700 font-semibold border-b">
+          Shop by Type
+        </div>
 
-                    {/* Profile, cart favourite icons */}
-                    <div className='hidden md:hidden lg:flex gap-7'>
-                        <MdFavoriteBorder className='text-2xl text-[#34C759] cursor-pointer' />
-                        <FiUsers className='text-2xl text-[#34C759] cursor-pointer' onClick={handleUserIcon} />
-                        <SlHandbag className='text-2xl text-[#34C759] cursor-pointer' />
-                    </div>
-                    <div className='lg:hidden sm:hidden md:flex'>
-                        <IoIosMenu className='text-2xl text-[#34C759] cursor-pointer ' onClick={handleMenu} />
-                    </div>
-                </nav>
-                <div className='relative z-50'>
-                    {
-                        menu ? <><div className='absolute z-30 bg-white top-0 right-0 w-[50%] '>
-                            <div>
-                                <div className='relative md:hidden'>
-                                    <input className='rounded-full px-5 focus:outline-0 focus:ring-1 py-2 bg-[#C7D1C7] text-green-500 ' type="text" name='search' placeholder='Search.' />
-                                    <HiOutlineSearch className='text-[#34C759] absolute right-6 top-3.5 ' />
-                                </div>
-                                <ul className=''>
-                                    <li className='cursor-pointer transition-all px-3 py-3 m-2 hover:bg-[#C7D1C7] rounded '>Pets</li>
-                                    <li className='cursor-pointer transition-all px-3 py-3 m-2 hover:bg-[#C7D1C7] rounded '>Plants</li>
-                                    <li className='cursor-pointer transition-all px-3 py-3 m-2 hover:bg-[#C7D1C7] rounded '>Aquatic</li>
-                                    <li className='cursor-pointer transition-all px-3 py-3 m-2 hover:bg-[#C7D1C7] rounded '>Service</li>
-                                    <li className='px-3 py-3 m-2 flex gap-5 hover:bg-[#C7D1C7] rounded text-[#34C759] '><MdFavoriteBorder className='text-2xl text-[#34C759] cursor-pointer' /> Favourite</li>
-                                    <li className='px-3 py-3 m-2 flex gap-5 hover:bg-[#C7D1C7] rounded text-[#34C759] '><FiUsers className='text-2xl text-[#34C759] cursor-pointer' /> Users</li>
-                                    <li className='px-3 py-3 m-2 flex gap-5 hover:bg-[#C7D1C7] rounded text-[#34C759] '><SlHandbag className='text-2xl text-[#34C759] cursor-pointer' /> Cart</li>
-                                </ul    >
-                            </div>
-                        </div></> : <></>
-                    }
+        {category.subcategories.map((item, index) => {
+          if (item.separator) {
+            return <hr key={`sep-${index}`} className="my-2" />;
+          }
+
+          if (item.isHeader) {
+            return (
+              <div key={`header-${index}`} className="px-4 py-2 text-green-700 font-semibold text-sm">
+                {item.label}
+              </div>
+            );
+          }
+
+          return (
+            <button
+              key={index}
+              onClick={() => handleCategoryClick(categoryKey, item.value)}
+              className="w-full text-left px-6 py-2 hover:bg-green-50 text-gray-700 transition-colors"
+            >
+              {item.label}
+            </button>
+          );
+        })}
+
+        <hr className="my-2" />
+        <button
+          onClick={() => handleCategoryClick(categoryKey)}
+          className="w-full text-left px-4 py-2 hover:bg-green-100 text-green-700 font-semibold"
+        >
+          View All {category.name}
+        </button>
+      </div>
+    );
+  };
+
+  return (
+    <header className="bg-[#9AE69A] flex flex-col md:flex-row items-center justify-between px-4 py-2 min-h-[54px] w-full shadow-md sticky top-0 z-50">
+      {/* Logo + Brand Name */}
+      <Link to="/" className="font-bold text-2xl flex items-center gap-2 mb-2 md:mb-0">
+        <img src="/navlogo.png" alt="Terra Logo" className="h-8 w-8" />
+        TERRA
+      </Link>
+
+      {/* Main Nav & Icons */}
+      <div className="flex flex-col md:flex-row flex-1 items-center justify-between w-full max-w-6xl">
+        {/* Navigation Links */}
+        <nav className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-8 mb-2 md:mb-0 md:ml-10">
+          {/* Pets Dropdown */}
+          <div
+            className="relative group"
+            onMouseEnter={() => handleMouseEnter("PETS")}
+            onMouseLeave={handleMouseLeave}
+          >
+            <span className="flex items-center text-gray-800 font-semibold cursor-pointer hover:text-green-700 transition-colors py-2">
+              Pets <FaChevronDown className="ml-1 text-xs" />
+            </span>
+            {hovered === "PETS" && renderDropdownMenu("PETS")}
+          </div>
+
+          {/* Plants Dropdown */}
+          <div
+            className="relative group"
+            onMouseEnter={() => handleMouseEnter("PLANTS")}
+            onMouseLeave={handleMouseLeave}
+          >
+            <span className="flex items-center text-gray-800 font-semibold cursor-pointer hover:text-green-700 transition-colors py-2">
+              Plants <FaChevronDown className="ml-1 text-xs" />
+            </span>
+            {hovered === "PLANTS" && renderDropdownMenu("PLANTS")}
+          </div>
+
+          {/* Aquatic Dropdown */}
+          <div
+            className="relative group"
+            onMouseEnter={() => handleMouseEnter("AQUATIC")}
+            onMouseLeave={handleMouseLeave}
+          >
+            <span className="flex items-center text-gray-800 font-semibold cursor-pointer hover:text-green-700 transition-colors py-2">
+              Aquatic <FaChevronDown className="ml-1 text-xs" />
+            </span>
+            {hovered === "AQUATIC" && renderDropdownMenu("AQUATIC")}
+          </div>
+
+          <Link
+            to="/contact"
+            className="flex items-center text-gray-800 font-semibold cursor-pointer hover:text-green-700 transition-colors"
+          >
+            Contact Us
+          </Link>
+        </nav>
+
+        {/* Search and Icons */}
+        <div className="flex items-center space-x-2 md:space-x-4">
+          {/* Search Bar */}
+          <form onSubmit={handleSearch} className="relative">
+            <input
+              type="text"
+              placeholder="Search products..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-[140px] sm:w-[180px] md:w-60 lg:w-[320px] bg-white text-gray-700 rounded-full pl-4 pr-4 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
+            />
+          </form>
+
+          {/* Wishlist Icon */}
+          <Link to="/wishlist" className="relative">
+            <FaHeart className="text-lg sm:text-xl md:text-2xl text-gray-800 hover:text-red-500 cursor-pointer transition-colors" />
+          </Link>
+
+          {/* Cart Icon with Badge */}
+          <Link to="/cart" className="relative">
+            <FaShoppingCart className="text-lg sm:text-xl md:text-2xl text-gray-800 hover:text-green-700 cursor-pointer transition-colors" />
+            {/* ✅ CART COUNT BADGE */}
+            {isAuthenticated && cartCount > 0 && (
+              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
+                {cartCount > 9 ? '9+' : cartCount}
+              </span>
+            )}
+          </Link>
+
+          {/* User Profile/Login Icon */}
+          {isAuthenticated ? (
+            <div className="relative" ref={userMenuRef}>
+              <button
+                onClick={() => setShowUserMenu(!showUserMenu)}
+                className="flex items-center space-x-2 hover:bg-green-100 rounded-full p-2 transition-colors"
+              >
+                {user?.profileImageUrl ? (
+                  <img
+                    src={user.profileImageUrl}
+                    alt={user.fullName}
+                    className="h-8 w-8 rounded-full object-cover"
+                  />
+                ) : (
+                  <FaUserCircle className="text-2xl text-gray-800" />
+                )}
+                <FaChevronDown className="text-xs text-gray-600" />
+              </button>
+
+              {/* User Dropdown Menu */}
+              {showUserMenu && (
+                <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl py-2 z-50 border border-gray-200">
+                  <div className="px-4 py-3 border-b border-gray-200">
+                    <p className="text-sm font-semibold text-gray-800">{user?.fullName}</p>
+                    <p className="text-xs text-gray-500 truncate">{user?.email}</p>
+                  </div>
+
+                  <Link
+                    to="/usersdashboard"
+                    onClick={() => setShowUserMenu(false)}
+                    className="flex items-center px-4 py-2 hover:bg-green-50 text-gray-700"
+                  >
+                    <FaUser className="mr-3 text-green-600" />
+                    My Profile
+                  </Link>
+
+                  <Link
+                    to="/usersdashboard/myorders"
+                    onClick={() => setShowUserMenu(false)}
+                    className="flex items-center px-4 py-2 hover:bg-green-50 text-gray-700"
+                  >
+                    <FaBox className="mr-3 text-green-600" />
+                    My Orders
+                  </Link>
+
+                  <Link
+                    to="/usersdashboard/accountsettings"
+                    onClick={() => setShowUserMenu(false)}
+                    className="flex items-center px-4 py-2 hover:bg-green-50 text-gray-700"
+                  >
+                    <FaCog className="mr-3 text-green-600" />
+                    Settings
+                  </Link>
+
+                  <hr className="my-2" />
+
+                  <button
+                    onClick={handleLogout}
+                    className="w-full flex items-center px-4 py-2 hover:bg-red-50 text-red-600"
+                  >
+                    <FaSignOutAlt className="mr-3" />
+                    Logout
+                  </button>
                 </div>
-            </section>
-        </>
-    )
+              )}
+            </div>
+          ) : (
+            <Link
+              to="/login"
+              className="flex items-center space-x-2 bg-green-700 text-white px-4 py-2 rounded-full hover:bg-green-800 transition-colors"
+            >
+              <FaSignInAlt className="text-sm" />
+              <span className="hidden md:inline text-sm font-semibold">Login</span>
+            </Link>
+          )}
+        </div>
+      </div>
+    </header>
+  );
 }
 
-export default NavBar
+export default TerraNavbar;

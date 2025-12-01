@@ -1,8 +1,15 @@
 import { IoMdArrowRoundBack } from "react-icons/io";
 import pic from "../assets/EmptyBookingpic.png";
 import React from "react";
+import { useNavigate } from "react-router-dom";
+
 
 const EmptyBooking = ({ setPage }) => {
+   let navigate =useNavigate();
+   let handleBookNow = () => {
+    navigate("/book");
+  };
+
   return (
     <div className="flex flex-col justify-center items-center min-h-screen p-6">
       
@@ -35,7 +42,7 @@ const EmptyBooking = ({ setPage }) => {
 
       
       <button
-        onClick={() => setPage("book")}
+        onClick={() => handleBookNow()}
         className="bg-green-600 cursor-pointer hover:bg-green-700 transition text-white px-6 py-3 rounded-xl text-lg font-semibold shadow-lg hover:shadow-xl"
       >
         Book Appointment

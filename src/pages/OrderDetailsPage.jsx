@@ -18,19 +18,22 @@ function OrderDetailsPage() {
     try {
       setLoading(true);
       const response = await orderService.getOrderDetails(orderId);
+      console.log('📦 Order details response:', response);
       if (response.success) {
         setOrder(response.data);
+      } else {
+        throw new Error(response.message || 'Failed to load order');
       }
     } catch (error) {
-      console.error('Error fetching order:', error);
-      alert('Failed to load order details');
+      console.error('❌ Error fetching order:', error);
+      alert('Failed to load order details: ' + error.message);
     } finally {
       setLoading(false);
     }
   };
 
   const handleCancelOrder = async () => {
-    if (!confirm('Are you sure you want to cancel this order?')) {
+    if (!window.confirm('Are you sure you want to cancel this order?')) {
       return;
     }
 
@@ -39,13 +42,33 @@ function OrderDetailsPage() {
       const response = await orderService.cancelOrder(orderId);
       if (response.success) {
         alert('Order cancelled successfully');
-        fetchOrderDetails(); // Refresh order details
+        fetchOrderDetails();
       }
     } catch (error) {
-      console.error('Error cancelling order:', error);
+      console.error('❌ Error cancelling order:', error);
       alert('Failed to cancel order: ' + error.message);
     } finally {
       setCancelling(false);
+    }
+  };
+
+  const handleReviewProduct = (item) => {
+    if (!item?.productId) {
+      console.error('❌ Missing productId for item:', item);
+      alert('Cannot review: Product information missing');
+      return;
+    }
+
+    // ✅ Try both /product and /products routes
+    const productPath = `/products/${item.productId}?orderId=${order.id}`;
+    console.log('🔗 Navigating to review page:', productPath);
+    
+    try {
+      navigate(productPath);
+    } catch (err) {
+      console.error('❌ Navigation failed:', err);
+      // Fallback to singular route
+      navigate(`/product/${item.productId}?orderId=${order.id}`);
     }
   };
 
@@ -101,7 +124,9 @@ function OrderDetailsPage() {
             </button>
             <div>
               <h1 className="text-2xl font-bold text-gray-900">Order Details</h1>
-              <p className="text-gray-600 text-sm">Order #{order.orderNumber}</p>
+              <p className="text-gray-600 text-sm">
+                Order #{order.orderNumber}
+              </p>
             </div>
           </div>
 
@@ -121,24 +146,35 @@ function OrderDetailsPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
               <p className="text-sm text-gray-600 mb-1">Order Status</p>
-              <span className={`inline-block px-4 py-2 rounded-full text-sm font-semibold ${getStatusColor(order.orderStatus)}`}>
+              <span
+                className={`inline-block px-4 py-2 rounded-full text-sm font-semibold ${getStatusColor(
+                  order.orderStatus
+                )}`}
+              >
                 {order.orderStatus}
               </span>
             </div>
             <div>
               <p className="text-sm text-gray-600 mb-1">Payment Status</p>
-              <span className={`inline-block px-4 py-2 rounded-full text-sm font-semibold ${getStatusColor(order.paymentStatus)}`}>
+              <span
+                className={`inline-block px-4 py-2 rounded-full text-sm font-semibold ${getStatusColor(
+                  order.paymentStatus
+                )}`}
+              >
                 {order.paymentStatus}
               </span>
             </div>
             <div>
               <p className="text-sm text-gray-600 mb-1">Order Date</p>
               <p className="font-semibold text-gray-900">
-                {new Date(order.orderDate).toLocaleDateString('en-IN', {
-                  day: 'numeric',
-                  month: 'long',
-                  year: 'numeric'
-                })}
+                {new Date(order.orderDate || order.createdAt).toLocaleDateString(
+                  'en-IN',
+                  {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                  }
+                )}
               </p>
             </div>
           </div>
@@ -150,25 +186,49 @@ function OrderDetailsPage() {
             <div className="bg-white rounded-lg shadow-md p-6">
               <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
                 <FaBox className="text-green-600" />
-                Order Items ({order.orderItems?.length})
+                Order Items ({order.orderItems?.length || 0})
               </h2>
-              
+
               <div className="space-y-4">
-                {order.orderItems?.map((item) => (
-                  <div key={item.id} className="flex gap-4 pb-4 border-b last:border-b-0">
-                    <div className="flex-1">
-                      <p className="font-semibold text-gray-900 mb-1">{item.productName}</p>
-                      <p className="text-sm text-gray-600">Quantity: {item.quantity}</p>
-                      <p className="text-sm text-gray-600">Price: ₹{item.productPrice}</p>
-                      {item.retailerName && (
-                        <p className="text-xs text-gray-500 mt-1">Sold by: {item.retailerName}</p>
-                      )}
+                {!order.orderItems || order.orderItems.length === 0 ? (
+                  <p className="text-gray-600">No items in this order</p>
+                ) : (
+                  order.orderItems.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex gap-4 pb-4 border-b last:border-b-0"
+                    >
+                      <div className="flex-1">
+                        <p className="font-semibold text-gray-900 mb-1">
+                          {item.productName || 'Unknown Product'}
+                        </p>
+                        <p className="text-sm text-gray-600">
+                          Quantity: {item.quantity || 0}
+                        </p>
+                        <p className="text-sm text-gray-600">
+                          Price: ₹{item.productPrice || 0}
+                        </p>
+                        {item.retailerName && (
+                          <p className="text-xs text-gray-500 mt-1">
+                            Sold by: {item.retailerName}
+                          </p>
+                        )}
+                        <button
+                          type="button"
+                          className="mt-2 text-sm text-green-600 hover:underline font-semibold"
+                          onClick={() => handleReviewProduct(item)}
+                        >
+                          ⭐ Review this product
+                        </button>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-bold text-gray-900">
+                          ₹{item.subtotal || 0}
+                        </p>
+                      </div>
                     </div>
-                    <div className="text-right">
-                      <p className="font-bold text-gray-900">₹{item.subtotal}</p>
-                    </div>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </div>
           </div>
@@ -177,25 +237,36 @@ function OrderDetailsPage() {
           <div className="lg:col-span-1 space-y-6">
             {/* Price Summary */}
             <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Price Details</h2>
+              <h2 className="text-xl font-bold text-gray-900 mb-4">
+                Price Details
+              </h2>
               <div className="space-y-2">
                 <div className="flex justify-between text-gray-700">
                   <span>Subtotal</span>
-                  <span>₹{parseFloat(order.totalAmount) - parseFloat(order.shippingAmount || 0)}</span>
+                  <span>
+                    ₹
+                    {parseFloat(order.totalAmount || 0) -
+                      parseFloat(order.shippingAmount || 0)}
+                  </span>
                 </div>
                 <div className="flex justify-between text-gray-700">
                   <span>Shipping</span>
-                  <span>{parseFloat(order.shippingAmount) === 0 ? 'FREE' : `₹${order.shippingAmount}`}</span>
+                  <span>
+                    {parseFloat(order.shippingAmount || 0) === 0
+                      ? 'FREE'
+                      : `₹${order.shippingAmount}`}
+                  </span>
                 </div>
-                {order.discountAmount && parseFloat(order.discountAmount) > 0 && (
-                  <div className="flex justify-between text-green-600">
-                    <span>Discount</span>
-                    <span>- ₹{order.discountAmount}</span>
-                  </div>
-                )}
+                {order.discountAmount &&
+                  parseFloat(order.discountAmount) > 0 && (
+                    <div className="flex justify-between text-green-600">
+                      <span>Discount</span>
+                      <span>- ₹{order.discountAmount}</span>
+                    </div>
+                  )}
                 <div className="border-t pt-2 flex justify-between font-bold text-lg text-gray-900">
                   <span>Total</span>
-                  <span>₹{order.totalAmount}</span>
+                  <span>₹{order.totalAmount || 0}</span>
                 </div>
               </div>
             </div>
@@ -208,15 +279,23 @@ function OrderDetailsPage() {
                   Delivery Address
                 </h2>
                 <div className="text-gray-700 text-sm space-y-1">
-                  <p className="font-semibold text-gray-900">{order.shippingAddress.fullName}</p>
-                  <p>{order.shippingAddress.addressLine1}</p>
+                  <p className="font-semibold text-gray-900">
+                    {order.shippingAddress.fullName || 'N/A'}
+                  </p>
+                  <p>{order.shippingAddress.addressLine1 || ''}</p>
                   {order.shippingAddress.addressLine2 && (
                     <p>{order.shippingAddress.addressLine2}</p>
                   )}
                   <p>
-                    {order.shippingAddress.city}, {order.shippingAddress.state} {order.shippingAddress.postalCode}
+                    {order.shippingAddress.city || ''},{' '}
+                    {order.shippingAddress.state || ''}{' '}
+                    {order.shippingAddress.postalCode ||
+                      order.shippingAddress.pincode ||
+                      ''}
                   </p>
-                  <p className="pt-2">Phone: {order.shippingAddress.phoneNumber}</p>
+                  <p className="pt-2">
+                    Phone: {order.shippingAddress.phoneNumber || 'N/A'}
+                  </p>
                 </div>
               </div>
             )}

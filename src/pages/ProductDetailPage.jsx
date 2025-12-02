@@ -1,18 +1,40 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { FaHeart, FaShippingFast, FaTruck, FaStar } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import RelatedProducts from '../components/RelatedProducts';
+import reviewService from '../services/reviewService';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+
+function StarInput({ value, onChange }) {
+  return (
+    <div className="flex gap-1">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button
+          key={n}
+          type="button"
+          onClick={() => onChange(n)}
+          className={n <= value ? 'text-yellow-400' : 'text-gray-300'}
+        >
+          <FaStar />
+        </button>
+      ))}
+    </div>
+  );
+}
 
 function ProductDetailPage() {
   const { productId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { isAuthenticated } = useAuth();
   const { addToCart } = useCart();
-  
+
+  const params = new URLSearchParams(location.search);
+  const orderIdFromQuery = params.get('orderId');
+
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -21,11 +43,21 @@ function ProductDetailPage() {
   const [activeTab, setActiveTab] = useState('description');
   const [addingToCart, setAddingToCart] = useState(false);
 
+  // reviews/rating state
+  const [reviews, setReviews] = useState([]);
+  const [avgRating, setAvgRating] = useState(0);
+  const [myReview, setMyReview] = useState(null);
+  const [reviewText, setReviewText] = useState('');
+  const [reviewRating, setReviewRating] = useState(0);
+  const [submittingReview, setSubmittingReview] = useState(false);
+
   useEffect(() => {
-    fetchProductDetail();
+    if (productId) {
+      fetchProductDetail();
+      fetchRatingAndReviews();
+    }
   }, [productId]);
 
-  
   const fetchProductDetail = async () => {
     try {
       setLoading(true);
@@ -50,11 +82,43 @@ function ProductDetailPage() {
     }
   };
 
+  const fetchRatingAndReviews = async () => {
+    try {
+      const [ratingRes, reviewsRes] = await Promise.all([
+        reviewService.getProductRating(productId),
+        reviewService.getProductReviews(productId)
+      ]);
+
+      if (ratingRes.success) {
+        setAvgRating(parseFloat(ratingRes.data || 0));
+      }
+      if (reviewsRes.success) {
+        const list = reviewsRes.data || [];
+        setReviews(list);
+
+        if (isAuthenticated) {
+          const my = list.find((r) => r.productId === Number(productId));
+          if (my) {
+            setMyReview(my);
+            setReviewRating(my.rating);
+            setReviewText(my.reviewText || '');
+          } else {
+            setMyReview(null);
+            setReviewRating(0);
+            setReviewText('');
+          }
+        }
+      }
+    } catch (e) {
+      console.error('Error loading rating/reviews', e);
+    }
+  };
+
   const handleQuantityChange = (type) => {
     if (type === 'increase') {
-      setQuantity(prev => prev + 1);
+      setQuantity((prev) => prev + 1);
     } else if (type === 'decrease' && quantity > 1) {
-      setQuantity(prev => prev - 1);
+      setQuantity((prev) => prev - 1);
     }
   };
 
@@ -64,7 +128,6 @@ function ProductDetailPage() {
     return Math.round(discount);
   };
 
-  // ✅ ADD TO CART HANDLER (debugging-enhanced)
   const handleAddToCart = async () => {
     if (!isAuthenticated) {
       alert('Please login to add items to cart');
@@ -75,13 +138,12 @@ function ProductDetailPage() {
     try {
       setAddingToCart(true);
       console.log('🛒 Adding to cart:', { productId: product.id, quantity });
-      
+
       await addToCart(product.id, quantity);
-      
+
       console.log('✅ Item added successfully!');
       alert('✅ Product added to cart!');
-      
-      // Optional: Force refresh cart count
+
       setTimeout(() => {
         window.location.reload();
       }, 500);
@@ -93,7 +155,6 @@ function ProductDetailPage() {
     }
   };
 
-  // ✅ BUY NOW HANDLER
   const handleBuyNow = async () => {
     if (!isAuthenticated) {
       alert('Please login to proceed');
@@ -104,12 +165,63 @@ function ProductDetailPage() {
     try {
       setAddingToCart(true);
       await addToCart(product.id, quantity);
-      navigate('/cart'); // Redirect to cart page
+      navigate('/cart');
     } catch (error) {
       console.error('Error:', error);
       alert('❌ Failed to proceed. Please try again.');
     } finally {
       setAddingToCart(false);
+    }
+  };
+
+  const handleSubmitReview = async (e) => {
+    e.preventDefault();
+    if (!isAuthenticated) {
+      alert('Please login to review');
+      navigate('/login');
+      return;
+    }
+    if (!reviewRating) {
+      alert('Please select a rating');
+      return;
+    }
+
+    // orderId must be the order where this user bought the product.
+    const orderId = orderIdFromQuery;
+    if (!orderId && !myReview) {
+      alert('You can only review after purchasing this product (open it from your order).');
+      return;
+    }
+
+    try {
+      setSubmittingReview(true);
+
+      if (myReview) {
+        const res = await reviewService.updateReview(myReview.id, {
+          rating: reviewRating,
+          reviewText
+        });
+        if (res.success) {
+          alert('Review updated');
+        }
+      } else {
+        const res = await reviewService.createReview({
+          productId: product.id,
+          orderId: Number(orderId),
+          rating: reviewRating,
+          reviewText
+        });
+        if (res.success) {
+          alert('Review created');
+        }
+      }
+
+      await fetchRatingAndReviews();
+    } catch (err) {
+      console.error(err);
+      alert(err.message || 'Failed to submit review');
+    } finally {
+      setSubmittingReview(false);
     }
   };
 
@@ -134,8 +246,6 @@ function ProductDetailPage() {
       </div>
     );
   }
-
-  
 
   return (
     <div className="bg-white">
@@ -216,7 +326,8 @@ function ProductDetailPage() {
               </div>
               {product.discountPrice && (
                 <p className="text-sm text-gray-500">
-                  Original price: <span className="line-through">₹{product.price}</span>
+                  Original price:{' '}
+                  <span className="line-through">₹{product.price}</span>
                 </p>
               )}
             </div>
@@ -230,7 +341,10 @@ function ProductDetailPage() {
               <div className="flex items-center gap-3 text-gray-700">
                 <FaTruck className="text-green-600 text-xl" />
                 <span>
-                  Estimated Delivery: <span className="font-semibold">Monday 17 November - Tuesday 25 November</span>
+                  Estimated Delivery:{' '}
+                  <span className="font-semibold">
+                    Monday 17 November - Tuesday 25 November
+                  </span>
                 </span>
               </div>
             </div>
@@ -262,8 +376,13 @@ function ProductDetailPage() {
                   +
                 </button>
               </div>
-              <span className={`font-semibold ${product.isInStock ? 'text-green-600' : 'text-red-600'}`}>
-                {product.availabilityStatus || (product.isInStock ? 'In Stock' : 'Out of Stock')}
+              <span
+                className={`font-semibold ${
+                  product.isInStock ? 'text-green-600' : 'text-red-600'
+                }`}
+              >
+                {product.availabilityStatus ||
+                  (product.isInStock ? 'In Stock' : 'Out of Stock')}
               </span>
             </div>
 
@@ -326,39 +445,140 @@ function ProductDetailPage() {
             {activeTab === 'description' ? (
               <div className="space-y-4">
                 <div>
-                  <h3 className="font-bold text-gray-900 mb-2">Key Features and Benefits</h3>
+                  <h3 className="font-bold text-gray-900 mb-2">
+                    Key Features and Benefits
+                  </h3>
                   {product.specifications ? (
                     <pre className="whitespace-pre-wrap text-gray-700">
                       {product.specifications}
                     </pre>
                   ) : (
-                    <p className="text-gray-700">{product.detailedDescription || product.description}</p>
+                    <p className="text-gray-700">
+                      {product.detailedDescription || product.description}
+                    </p>
                   )}
                 </div>
                 <div>
-                  <h3 className="font-bold text-gray-900 mb-2">How to care for your plant?</h3>
+                  <h3 className="font-bold text-gray-900 mb-2">
+                    How to care for your plant?
+                  </h3>
                   <p className="text-gray-700">
                     {product.detailedDescription || 'Care instructions not available.'}
                   </p>
                 </div>
               </div>
             ) : (
-              <div>
-                <h3 className="font-bold text-gray-900 mb-4">Reviews</h3>
-                <p className="text-gray-600 mb-4">
-                  There are no reviews yet.
-                </p>
-                <p className="text-gray-600">
-                  Only logged in customers who have purchased this product may leave a review.
-                </p>
+              <div className="space-y-6">
+                {/* Average rating */}
+                <div className="flex items-center gap-3">
+                  <span className="text-3xl font-bold text-gray-900">
+                    {avgRating.toFixed(1)}
+                  </span>
+                  <div className="flex items-center gap-1">
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <FaStar
+                        key={n}
+                        className={
+                          n <= Math.round(avgRating)
+                            ? 'text-yellow-400'
+                            : 'text-gray-300'
+                        }
+                      />
+                    ))}
+                  </div>
+                  <span className="text-sm text-gray-600">
+                    ({reviews.length} review{reviews.length !== 1 ? 's' : ''})
+                  </span>
+                </div>
+
+                {/* Add / update review */}
+                {isAuthenticated ? (
+                  <form
+                    className="border rounded-lg p-4 space-y-3"
+                    onSubmit={handleSubmitReview}
+                  >
+                    <h3 className="font-semibold text-gray-900">
+                      {myReview ? 'Update your review' : 'Write a review'}
+                    </h3>
+                    <StarInput value={reviewRating} onChange={setReviewRating} />
+                    <textarea
+                      className="w-full border rounded p-2 text-sm"
+                      rows={3}
+                      placeholder="Share your experience..."
+                      value={reviewText}
+                      onChange={(e) => setReviewText(e.target.value)}
+                    />
+                    <button
+                      type="submit"
+                      disabled={submittingReview}
+                      className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700 disabled:opacity-50"
+                    >
+                      {submittingReview
+                        ? 'Submitting...'
+                        : myReview
+                        ? 'Update review'
+                        : 'Submit review'}
+                    </button>
+                  </form>
+                ) : (
+                  <p className="text-sm text-gray-600">
+                    Please log in and purchase this product to leave a review.
+                  </p>
+                )}
+
+                {/* Review list */}
+                <div className="space-y-4">
+                  {reviews.length === 0 && (
+                    <p className="text-gray-600">No reviews yet.</p>
+                  )}
+                  {reviews.map((r) => (
+                    <div
+                      key={r.id}
+                      className="border-b pb-3 last:border-b-0"
+                    >
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="font-semibold text-gray-900">
+                          {r.userName}
+                        </span>
+                        <div className="flex items-center gap-1 text-sm">
+                          {[1, 2, 3, 4, 5].map((n) => (
+                            <FaStar
+                              key={n}
+                              className={
+                                n <= r.rating
+                                  ? 'text-yellow-400'
+                                  : 'text-gray-300'
+                              }
+                            />
+                          ))}
+                        </div>
+                      </div>
+                      {r.isVerifiedPurchase && (
+                        <span className="inline-block text-xs text-green-700 bg-green-100 px-2 py-0.5 rounded-full mb-1">
+                          Verified purchase
+                        </span>
+                      )}
+                      {r.reviewText && (
+                        <p className="text-sm text-gray-700">
+                          {r.reviewText}
+                        </p>
+                      )}
+                      <p className="text-xs text-gray-400 mt-1">
+                        {r.createdAt
+                          ? new Date(r.createdAt).toLocaleDateString('en-IN')
+                          : ''}
+                      </p>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
         </div>
 
         {/* Related Products */}
-        <RelatedProducts 
-          currentProductId={product.id} 
+        <RelatedProducts
+          currentProductId={product.id}
           category={product.category}
         />
       </div>

@@ -26,7 +26,7 @@ const LandingPage = () => {
                 </div> */}
 
                 {/* White gap after navbar */}
-                <div className="mt-12"></div>
+                <div className="mt-24"></div>
 
                 {/* Carousel Section */}
                 <section

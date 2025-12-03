@@ -13,8 +13,14 @@ import r_cat from '../assets/R_Cat.png';
 import r_fish from '../assets/R_Fish.png';
 import r_retile from '../assets/R_retile.png';
 import r_pet from '../assets/R_pet.png';
+import { useNavigate } from 'react-router-dom';
 
 const LandingPage = () => {
+    const navigate = useNavigate();
+
+    const handlePetClick = (category) => {
+        navigate(`/products?category=${category}`);
+    };
 
     return (
         <>
@@ -53,32 +59,32 @@ const LandingPage = () => {
                     <h1 className="text-3xl font-bold mb-7 pl-5 sm:pl-20">Explore by Pets</h1>
 
                     <div className="flex justify-evenly flex-wrap gap-6">
-                        <div className="text-center cursor-pointer hover:text-green-500">
+                        <div className="text-center cursor-pointer hover:text-green-500 " onClick={() => handlePetClick('PETS')}>
                             <img className="w-28 sm:w-36" src={r_dog} alt="dog" />
                             <h1 className="text-[18px] font-bold">Dog</h1>
                         </div>
 
-                        <div className="text-center cursor-pointer hover:text-green-500">
+                        <div className="text-center cursor-pointer hover:text-green-500" onClick={() => handlePetClick('PETS')}>
                             <img className="w-28 sm:w-36" src={r_cat} alt="cat" />
                             <h1 className="text-[18px] font-bold">Cat</h1>
                         </div>
 
-                        <div className="text-center cursor-pointer hover:text-green-500">
+                        <div className="text-center cursor-pointer hover:text-green-500" onClick={() => handlePetClick('PETS')}>
                             <img className="w-28 sm:w-36" src={r_pet} alt="small pet" />
                             <h1 className="text-[18px] font-bold">Small pet</h1>
                         </div>
 
-                        <div className="text-center cursor-pointer hover:text-green-500">
+                        <div className="text-center cursor-pointer hover:text-green-500" onClick={() => handlePetClick('AQUATIC')}>
                             <img className="w-28 sm:w-36" src={r_fish} alt="fish" />
                             <h1 className="text-[18px] font-bold">Fish</h1>
                         </div>
 
-                        <div className="text-center cursor-pointer hover:text-green-500">
+                        <div className="text-center cursor-pointer hover:text-green-500" onClick={() => handlePetClick('PETS')}>
                             <img className="w-28 sm:w-36" src={r_bird} alt="bird" />
                             <h1 className="text-[18px] font-bold">Bird</h1>
                         </div>
 
-                        <div className="text-center cursor-pointer hover:text-green-500">
+                        <div className="text-center cursor-pointer hover:text-green-500" onClick={() => handlePetClick('PETS')}>
                             <img className="w-28 sm:w-36" src={r_accessories} alt="accessories" />
                             <h1 className="text-[18px] font-bold">Accessories</h1>
                         </div>

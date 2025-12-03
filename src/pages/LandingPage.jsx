@@ -15,6 +15,8 @@ import r_retile from '../assets/R_retile.png';
 import r_pet from '../assets/R_pet.png';
 import { useNavigate } from 'react-router-dom';
 
+import FeaturedProducts from '../components/FeaturedProducts';
+
 const LandingPage = () => {
     const navigate = useNavigate();
 
@@ -99,7 +101,7 @@ const LandingPage = () => {
                 {/* Popular Products */}
                 <section className="px-6 py-5">
                     <h1 className="text-3xl font-bold mb-7 pl-5 sm:pl-20">Popular Products</h1>
-                    <ProductList />
+                    <FeaturedProducts/>
                 </section>
 
                 <br /><br /><br /><br /><br />

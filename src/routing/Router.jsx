@@ -26,6 +26,7 @@ import UserLayout from "../layouts/UserLayout";
 // ✅ NEW imports
 import WishlistPage from "../pages/WishlistPage";
 import RecentlyViewedPage from "../pages/RecentlyViewedPage";
+import ContactPopup from "../components/ContactPopup";
 
 const router = createBrowserRouter([
   {
@@ -186,6 +187,10 @@ const router = createBrowserRouter([
         element: <Register />
       }
     ]
+  },
+  {
+    path: "/contact",
+    element: <ContactPopup/>
   },
   {
     path: "*",

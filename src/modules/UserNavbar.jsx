@@ -7,11 +7,15 @@ import {
   FaHeart,
 } from "react-icons/fa";
 import { Link } from "react-router-dom";
+import ContactPopup from "../components/ContactPopup";
+
 
 function TerraNavbar() {
   const [hovered, setHovered] = useState("");
+  const [openContact, setOpenContact] = useState(false); 
 
   return (
+    <>
     <header className="bg-[#9AE69A] flex flex-col md:flex-row items-center justify-between px-4 py-2 min-h-[54px] w-full shadow">
       {/* Logo + Brand Name */}
       <Link to='/' className="font-bold text-2xl flex items-center gap-2 mb-2 md:mb-0">
@@ -108,9 +112,15 @@ function TerraNavbar() {
             )}
             */}
           </div>
-          <a href="#" className="flex items-center text-gray-800 font-semibold cursor-pointer">
+          {/* <a href="#" className="flex items-center text-gray-800 font-semibold cursor-pointer">
             Contact Us
-          </a>
+          </a> */}
+             <button
+                onClick={() => setOpenContact(true)}
+                className="text-gray-800 font-semibold cursor-pointer"
+              >
+                Contact Us
+              </button>
         </div>
 
         {/* Search and Icons - adapt on mobile */}
@@ -126,6 +136,9 @@ function TerraNavbar() {
         </div>
       </div>
     </header>
+     {/* POPUP COMPONENT */}
+      <ContactPopup open={openContact} onClose={() => setOpenContact(false)} />
+      </>
   );
 }
 

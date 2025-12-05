@@ -1,3 +1,4 @@
+// src/pages/ProductDetailPage.jsx
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { FaHeart, FaShippingFast, FaTruck, FaStar } from 'react-icons/fa';
@@ -5,6 +6,8 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import RelatedProducts from '../components/RelatedProducts';
 import reviewService from '../services/reviewService';
+import wishlistService from '../services/wishlistService';
+import recentlyViewedService from '../services/recentlyViewedService';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
 
@@ -51,12 +54,30 @@ function ProductDetailPage() {
   const [reviewRating, setReviewRating] = useState(0);
   const [submittingReview, setSubmittingReview] = useState(false);
 
+  // wishlist state
+  const [inWishlist, setInWishlist] = useState(false);
+  const [updatingWishlist, setUpdatingWishlist] = useState(false);
+
   useEffect(() => {
     if (productId) {
       fetchProductDetail();
       fetchRatingAndReviews();
     }
-  }, [productId]);
+  }, [productId, isAuthenticated]);
+
+  // Track recently viewed when product loads and user is logged in
+  useEffect(() => {
+    const trackView = async () => {
+      if (!isAuthenticated || !productId) return;
+      try {
+        await recentlyViewedService.trackView(productId);
+      } catch (e) {
+        // non-blocking
+        console.error('Failed to track view', e);
+      }
+    };
+    trackView();
+  }, [productId, isAuthenticated]);
 
   const fetchProductDetail = async () => {
     try {
@@ -66,16 +87,15 @@ function ProductDetailPage() {
       const response = await fetch(`${BASE_URL}/api/search/products/${productId}`);
       const result = await response.json();
 
-      console.log('📦 Product Detail Response:', result);
-
       if (result.success && result.data) {
         setProduct(result.data);
         setSelectedImage(result.data.primaryImage);
+        setInWishlist(!!result.data.inWishlist); // if backend sends this flag
       } else {
         throw new Error(result.message || 'Product not found');
       }
     } catch (err) {
-      console.error('❌ Error:', err);
+      console.error('Error:', err);
       setError(err.message);
     } finally {
       setLoading(false);
@@ -92,21 +112,26 @@ function ProductDetailPage() {
       if (ratingRes.success) {
         setAvgRating(parseFloat(ratingRes.data || 0));
       }
+
       if (reviewsRes.success) {
         const list = reviewsRes.data || [];
         setReviews(list);
 
         if (isAuthenticated) {
-          const my = list.find((r) => r.productId === Number(productId));
-          if (my) {
-            setMyReview(my);
-            setReviewRating(my.rating);
-            setReviewText(my.reviewText || '');
+          const mine = list.find((r) => r.canEdit === true);
+          if (mine) {
+            setMyReview(mine);
+            setReviewRating(mine.rating);
+            setReviewText(mine.reviewText || '');
           } else {
             setMyReview(null);
             setReviewRating(0);
             setReviewText('');
           }
+        } else {
+          setMyReview(null);
+          setReviewRating(0);
+          setReviewText('');
         }
       }
     } catch (e) {
@@ -137,19 +162,11 @@ function ProductDetailPage() {
 
     try {
       setAddingToCart(true);
-      console.log('🛒 Adding to cart:', { productId: product.id, quantity });
-
       await addToCart(product.id, quantity);
-
-      console.log('✅ Item added successfully!');
-      alert('✅ Product added to cart!');
-
-      setTimeout(() => {
-        window.location.reload();
-      }, 500);
+      alert('Product added to cart!');
     } catch (error) {
-      console.error('❌ Error adding to cart:', error);
-      alert('❌ Failed to add to cart. Please try again.');
+      console.error('Error adding to cart:', error);
+      alert('Failed to add to cart. Please try again.');
     } finally {
       setAddingToCart(false);
     }
@@ -168,7 +185,7 @@ function ProductDetailPage() {
       navigate('/cart');
     } catch (error) {
       console.error('Error:', error);
-      alert('❌ Failed to proceed. Please try again.');
+      alert('Failed to proceed. Please try again.');
     } finally {
       setAddingToCart(false);
     }
@@ -186,7 +203,6 @@ function ProductDetailPage() {
       return;
     }
 
-    // orderId must be the order where this user bought the product.
     const orderId = orderIdFromQuery;
     if (!orderId && !myReview) {
       alert('You can only review after purchasing this product (open it from your order).');
@@ -225,6 +241,31 @@ function ProductDetailPage() {
     }
   };
 
+  const handleToggleWishlist = async () => {
+    if (!isAuthenticated) {
+      alert('Please login to use wishlist');
+      navigate('/login');
+      return;
+    }
+    if (!product) return;
+
+    try {
+      setUpdatingWishlist(true);
+      if (inWishlist) {
+        await wishlistService.removeFromWishlist(product.id);
+        setInWishlist(false);
+      } else {
+        await wishlistService.addToWishlist(product.id);
+        setInWishlist(true);
+      }
+    } catch (err) {
+      console.error('Wishlist error:', err);
+      alert(err.message || 'Failed to update wishlist');
+    } finally {
+      setUpdatingWishlist(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -254,7 +295,6 @@ function ProductDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
           {/* Left: Image Gallery */}
           <div className="space-y-4">
-            {/* Main Image */}
             <div className="bg-gray-100 rounded-lg overflow-hidden aspect-square">
               <img
                 src={selectedImage || product.primaryImage || '/placeholder-product.png'}
@@ -266,7 +306,6 @@ function ProductDetailPage() {
               />
             </div>
 
-            {/* Thumbnail Images */}
             {product.images && product.images.length > 0 && (
               <div className="flex gap-2 overflow-x-auto">
                 {product.images.map((image, index) => (
@@ -293,10 +332,8 @@ function ProductDetailPage() {
 
           {/* Right: Product Info */}
           <div className="space-y-6">
-            {/* Product Name */}
             <h1 className="text-3xl font-bold text-gray-900">{product.name}</h1>
 
-            {/* Description */}
             <div className="text-gray-600">
               <p className="font-semibold mb-2">Description:</p>
               <p className="leading-relaxed">{product.description}</p>
@@ -307,7 +344,6 @@ function ProductDetailPage() {
               )}
             </div>
 
-            {/* Price Section */}
             <div className="border-t border-b border-gray-200 py-4">
               <div className="flex items-center gap-4 mb-2">
                 <span className="text-3xl font-bold text-green-600">
@@ -332,7 +368,6 @@ function ProductDetailPage() {
               )}
             </div>
 
-            {/* Shipping & Delivery Info */}
             <div className="space-y-3">
               <div className="flex items-center gap-3 text-gray-700">
                 <FaShippingFast className="text-green-600 text-xl" />
@@ -349,13 +384,22 @@ function ProductDetailPage() {
               </div>
             </div>
 
-            {/* Add to Wishlist */}
-            <button className="flex items-center gap-2 text-gray-700 hover:text-red-500 transition-colors">
-              <FaHeart className="text-xl" />
-              <span className="font-semibold">Add to wishlist</span>
+            {/* Wishlist toggle */}
+            <button
+              onClick={handleToggleWishlist}
+              disabled={updatingWishlist}
+              className="flex items-center gap-2 text-gray-700 hover:text-red-500 transition-colors disabled:opacity-50"
+            >
+              <FaHeart
+                className={`text-xl ${
+                  inWishlist ? 'text-red-500 fill-red-500' : 'text-gray-700'
+                }`}
+              />
+              <span className="font-semibold">
+                {inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
+              </span>
             </button>
 
-            {/* Quantity Selector */}
             <div className="flex items-center gap-4">
               <span className="font-semibold text-gray-700">Quantity</span>
               <div className="flex items-center border border-gray-300 rounded-lg">
@@ -386,7 +430,6 @@ function ProductDetailPage() {
               </span>
             </div>
 
-            {/* Action Buttons */}
             <div className="space-y-3">
               <button
                 onClick={handleAddToCart}
@@ -408,7 +451,6 @@ function ProductDetailPage() {
 
         {/* Tabs Section */}
         <div className="mb-12">
-          {/* Tab Headers */}
           <div className="flex border-b border-gray-200 mb-6">
             <button
               onClick={() => setActiveTab('description')}
@@ -440,7 +482,6 @@ function ProductDetailPage() {
             </button>
           </div>
 
-          {/* Tab Content */}
           <div className="bg-gray-50 rounded-lg p-6">
             {activeTab === 'description' ? (
               <div className="space-y-4">
@@ -463,13 +504,13 @@ function ProductDetailPage() {
                     How to care for your plant?
                   </h3>
                   <p className="text-gray-700">
-                    {product.detailedDescription || 'Care instructions not available.'}
+                    {product.detailedDescription ||
+                      'Care instructions not available.'}
                   </p>
                 </div>
               </div>
             ) : (
               <div className="space-y-6">
-                {/* Average rating */}
                 <div className="flex items-center gap-3">
                   <span className="text-3xl font-bold text-gray-900">
                     {avgRating.toFixed(1)}
@@ -491,42 +532,46 @@ function ProductDetailPage() {
                   </span>
                 </div>
 
-                {/* Add / update review */}
                 {isAuthenticated ? (
-                  <form
-                    className="border rounded-lg p-4 space-y-3"
-                    onSubmit={handleSubmitReview}
-                  >
-                    <h3 className="font-semibold text-gray-900">
-                      {myReview ? 'Update your review' : 'Write a review'}
-                    </h3>
-                    <StarInput value={reviewRating} onChange={setReviewRating} />
-                    <textarea
-                      className="w-full border rounded p-2 text-sm"
-                      rows={3}
-                      placeholder="Share your experience..."
-                      value={reviewText}
-                      onChange={(e) => setReviewText(e.target.value)}
-                    />
-                    <button
-                      type="submit"
-                      disabled={submittingReview}
-                      className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700 disabled:opacity-50"
+                  myReview || orderIdFromQuery ? (
+                    <form
+                      className="border rounded-lg p-4 space-y-3"
+                      onSubmit={handleSubmitReview}
                     >
-                      {submittingReview
-                        ? 'Submitting...'
-                        : myReview
-                        ? 'Update review'
-                        : 'Submit review'}
-                    </button>
-                  </form>
+                      <h3 className="font-semibold text-gray-900">
+                        {myReview ? 'Update your review' : 'Write a review'}
+                      </h3>
+                      <StarInput value={reviewRating} onChange={setReviewRating} />
+                      <textarea
+                        className="w-full border rounded p-2 text-sm"
+                        rows={3}
+                        placeholder="Share your experience..."
+                        value={reviewText}
+                        onChange={(e) => setReviewText(e.target.value)}
+                      />
+                      <button
+                        type="submit"
+                        disabled={submittingReview}
+                        className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700 disabled:opacity-50"
+                      >
+                        {submittingReview
+                          ? 'Submitting...'
+                          : myReview
+                          ? 'Update review'
+                          : 'Submit review'}
+                      </button>
+                    </form>
+                  ) : (
+                    <p className="text-sm text-gray-600">
+                      Open this product from your order to leave a review.
+                    </p>
+                  )
                 ) : (
                   <p className="text-sm text-gray-600">
                     Please log in and purchase this product to leave a review.
                   </p>
                 )}
 
-                {/* Review list */}
                 <div className="space-y-4">
                   {reviews.length === 0 && (
                     <p className="text-gray-600">No reviews yet.</p>
@@ -576,7 +621,6 @@ function ProductDetailPage() {
           </div>
         </div>
 
-        {/* Related Products */}
         <RelatedProducts
           currentProductId={product.id}
           category={product.category}

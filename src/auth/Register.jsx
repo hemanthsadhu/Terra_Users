@@ -1,12 +1,16 @@
 import React, { useState } from "react";
 import { MdOutlineRemoveRedEye } from "react-icons/md";
 import { FaRegEyeSlash } from "react-icons/fa";
-import { Link } from "react-router-dom"; // ✅ Added Link
+import { Link, useNavigate } from "react-router-dom";
 import pic1 from "../../public/pic1.png";
 import pic2 from "../../public/pic2.png";
+import authService from "../services/authService";
+import { useAuth } from "../context/AuthContext";
 
 const Register = () => {
   const [fullName, setFullName] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState(""); // ✅ new
+  const [otp, setOtp] = useState("");                 // ✅ new
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -15,45 +19,149 @@ const Register = () => {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [registering, setRegistering] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
 
-  const handleCreateAccount = (e) => {
-    e.preventDefault();
-    setIsError(false);
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
+  const validateForm = () => {
     if (!fullName.trim()) {
       setMessage("Please enter your full name.");
       setIsError(true);
-      return;
+      return false;
+    }
+    if (!phoneNumber.trim()) {
+      setMessage("Please enter your phone number.");
+      setIsError(true);
+      return false;
+    }
+    // backend requires E.164 style for phone: +xxxxxxxx [file:17]
+    if (!/^\+?[1-9]\d{6,14}$/.test(phoneNumber.trim())) {
+      setMessage("Please enter a valid phone number with country code (e.g. +919876543210).");
+      setIsError(true);
+      return false;
     }
     if (!email.trim()) {
       setMessage("Please enter your email.");
       setIsError(true);
-      return;
+      return false;
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setMessage("Please enter a valid email.");
+      setIsError(true);
+      return false;
     }
     if (password.length < 6) {
       setMessage("Password must be at least 6 characters.");
       setIsError(true);
-      return;
+      return false;
     }
     if (password !== confirmPassword) {
       setMessage("Passwords do not match.");
       setIsError(true);
-      return;
+      return false;
     }
     if (!termsAccepted) {
       setMessage("Please accept the Terms & Conditions.");
       setIsError(true);
+      return false;
+    }
+    return true;
+  };
+
+  const handleSendOtp = async () => {
+    setMessage("");
+    setIsError(false);
+
+    if (!phoneNumber.trim()) {
+      setMessage("Please enter your phone number first.");
+      setIsError(true);
+      return;
+    }
+    if (!/^\+?[1-9]\d{6,14}$/.test(phoneNumber.trim())) {
+      setMessage("Please enter a valid phone number with country code (e.g. +919876543210).");
+      setIsError(true);
       return;
     }
 
-    setMessage("Account created successfully!");
+    try {
+      setSendingOtp(true);
+      await authService.sendRegistrationOtp(phoneNumber.trim());
+      setOtpSent(true);
+      setMessage("✅ OTP sent to your phone. Please enter it below.");
+      setIsError(false);
+    } catch (err) {
+      setMessage(err.message || "Failed to send OTP.");
+      setIsError(true);
+    } finally {
+      setSendingOtp(false);
+    }
+  };
 
-    // ✅ Clear all input fields after successful registration
-    setFullName("");
-    setEmail("");
-    setPassword("");
-    setConfirmPassword("");
-    setTermsAccepted(false);
+  const handleCreateAccount = async (e) => {
+    e.preventDefault();
+    setIsError(false);
+    setMessage("");
+
+    if (!validateForm()) return;
+
+    if (!otpSent) {
+      setMessage("Please send OTP first.");
+      setIsError(true);
+      return;
+    }
+    if (!otp.trim()) {
+      setMessage("Please enter the OTP sent to your phone.");
+      setIsError(true);
+      return;
+    }
+
+    try {
+      setRegistering(true);
+
+      const data = await authService.registerUser({
+        fullName: fullName.trim(),
+        email: email.trim(),
+        password,
+        phoneNumber: phoneNumber.trim(),
+        otp: otp.trim()
+      });
+
+      // data = ApiResponse<AuthResponse>
+      setMessage("✅ Account created successfully!");
+      setIsError(false);
+
+      // Optional: auto login with AuthContext, since backend returns tokens [file:17]
+      if (data.data) {
+        await login({
+          email: data.data.email,
+          password // or use tokens directly if your AuthContext supports it
+        }).catch(() => {
+          // if login fails due to different flow, just redirect to login
+          navigate("/login");
+        });
+      } else {
+        navigate("/login");
+      }
+
+      // Clear fields
+      setFullName("");
+      setPhoneNumber("");
+      setOtp("");
+      setEmail("");
+      setPassword("");
+      setConfirmPassword("");
+      setTermsAccepted(false);
+      setOtpSent(false);
+    } catch (err) {
+      setMessage(err.message || "Registration failed.");
+      setIsError(true);
+    } finally {
+      setRegistering(false);
+    }
   };
 
   return (
@@ -93,11 +201,43 @@ const Register = () => {
             <form className="flex flex-col gap-4" onSubmit={handleCreateAccount}>
               <input
                 type="text"
-                placeholder="Enter Your Full name"
+                placeholder="Enter Your Full Name"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 className="w-full border border-green-200 rounded-full px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-200"
               />
+
+              {/* Phone number for OTP */}
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="Phone (with country code, e.g. +919876543210)"
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
+                  className="flex-1 border border-green-200 rounded-full px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-200"
+                />
+                <button
+                  type="button"
+                  onClick={handleSendOtp}
+                  disabled={sendingOtp}
+                  className="px-4 py-2 rounded-full bg-green-600 text-white text-sm font-semibold hover:bg-green-700 disabled:opacity-50"
+                >
+                  {sendingOtp ? "Sending..." : otpSent ? "Resend OTP" : "Send OTP"}
+                </button>
+              </div>
+
+              {/* OTP input */}
+              {otpSent && (
+                <input
+                  type="text"
+                  placeholder="Enter OTP"
+                  value={otp}
+                  onChange={(e) =>
+                    setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+                  }
+                  className="w-full border border-green-200 rounded-full px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-200"
+                />
+              )}
 
               <input
                 type="email"
@@ -146,19 +286,33 @@ const Register = () => {
                   onChange={(e) => setTermsAccepted(e.target.checked)}
                 />
                 <span className="text-xs text-gray-600">
-                  I agree to the <a href="" className="text-[#3EBB52]">Terms</a> &{" "}
-                  <a href="" className="text-[#3EBB52]">Privacy Policy</a>
+                  I agree to the{" "}
+                  <a href="#" className="text-[#3EBB52]">
+                    Terms
+                  </a>{" "}
+                  &{" "}
+                  <a href="#" className="text-[#3EBB52]">
+                    Privacy Policy
+                  </a>
                 </span>
               </label>
 
               {message && (
-                <p className={`text-sm text-center ${isError ? "text-red-500" : "text-green-600"}`}>
+                <p
+                  className={`text-sm text-center ${
+                    isError ? "text-red-500" : "text-green-600"
+                  }`}
+                >
                   {message}
                 </p>
               )}
 
-              <button className="mt-3 bg-linear-to-r from-[#3EBB52] to-[#5fd176] text-white rounded-full py-3 text-lg font-medium shadow-md">
-                Create Account
+              <button
+                type="submit"
+                disabled={registering}
+                className="mt-3 bg-linear-to-r from-[#3EBB52] to-[#5fd176] text-white rounded-full py-3 text-lg font-medium shadow-md disabled:opacity-50"
+              >
+                {registering ? "Creating account..." : "Create Account"}
               </button>
 
               <p className="text-sm text-center text-gray-600">

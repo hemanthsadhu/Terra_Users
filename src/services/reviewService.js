@@ -7,7 +7,7 @@ const reviewService = {
   async getProductReviews(productId) {
     const res = await fetch(`${BASE_URL}/api/v1/reviews/product/${productId}`);
     if (!res.ok) throw new Error('Failed to load reviews');
-    return res.json();
+    return res.json(); // ApiResponse<List<ReviewResponse>>
   },
 
   // Get current user's reviews
@@ -47,7 +47,7 @@ const reviewService = {
     return data;
   },
 
-  // Delete review
+  // Delete review (not used now but ready)
   async deleteReview(id) {
     const res = await fetch(`${BASE_URL}/api/v1/reviews/${id}`, {
       method: 'DELETE',
@@ -64,7 +64,7 @@ const reviewService = {
   async getProductRating(productId) {
     const res = await fetch(`${BASE_URL}/api/ratings/product/${productId}`);
     if (!res.ok) throw new Error('Failed to load rating');
-    return res.json();
+    return res.json(); // ApiResponse<BigDecimal>
   }
 };
 

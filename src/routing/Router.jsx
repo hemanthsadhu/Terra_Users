@@ -21,6 +21,7 @@ import MyPlant from "../components/MyPlant";
 import Address from "../components/Address";
 import AccountSettings from "../modules/AccountSettings";
 import UserLayout from "../layouts/UserLayout";
+import ReturnPolicy from "../components/ReturnPolicy";
 
 const router = createBrowserRouter([
     {
@@ -159,6 +160,10 @@ const router = createBrowserRouter([
                 element: <Register />
             }
         ]
+    },
+    {
+        path: "/return-policy",
+        element: <ReturnPolicy />
     },
     {
         path: "*",

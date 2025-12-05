@@ -127,7 +127,8 @@ function TerraNavbar() {
   };
 
   return (
-    <header className="bg-[#9AE69A] flex flex-col md:flex-row items-center justify-between px-4 py-2 min-h-[54px] w-full shadow-md sticky top-0 z-50">
+    <header className="fixed top-0 left-0 w-full bg-[#9AE69A] flex flex-col md:flex-row items-center justify-between px-4 py-2 min-h-[54px] shadow-md z-50">
+
       {/* Logo + Brand Name */}
       <Link to="/" className="font-bold text-2xl flex items-center gap-2 mb-2 md:mb-0">
         <img src="/navlogo.png" alt="Terra Logo" className="h-8 w-8" />

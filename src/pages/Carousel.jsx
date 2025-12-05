@@ -43,7 +43,7 @@ const Carousel = () => {
         const progressInterval = setInterval(() => {
             setProgress((prevProgress) => {
                 const updatedProgress = [...prevProgress];
-                updatedProgress[currentIndex] = Math.min(updatedProgress[currentIndex] + 1, 100); // Fill up to 100%
+                updatedProgress[currentIndex] = Math.min(updatedProgress[currentIndex] + 1, 100);
                 return updatedProgress;
             });
         }, 50);
@@ -51,7 +51,7 @@ const Carousel = () => {
         // Change the index every 5 seconds
         const interval = setInterval(() => {
             setCurrentIndex((prevIndex) => (prevIndex + 1) % images.length);
-        }, 5000); // Change every 5 seconds
+        }, 5000);
 
         return () => {
             clearInterval(progressInterval);
@@ -60,34 +60,44 @@ const Carousel = () => {
     }, [currentIndex]);
 
     return (
-        <div className="relative w-full z-1">
+        <div className="relative w-full h-full z-10">
             <div className="w-full h-full flex overflow-hidden">
                 <div
-                    className="flex transition-transform duration-500 ease-in-out"
+                    className="flex transition-transform duration-500 ease-in-out h-full"
                     style={{
                         transform: `translateX(-${currentIndex * 100}%)`,
                     }}
                 >
                     {images.map((image, index) => (
-                        <div key={index} className="w-full lg:flex gap-40 items-center contain-content shrink-0">
-                            <div className="flex lg:w-120 items-center bg-opacity-50 text-white p-4 ">
-                                <div className="">
-                                    <h2 className="text-3xl font-semibold">{image.content}</h2>
-                                    <p className="flex items-center gap-2 py-4 "><RiLogoutCircleLine className="text-2xl" />{image.subcontent}</p>
-                                </div>
+                        <div key={index} className="w-full flex lg:gap-10 items-center flex-shrink-0 h-full">
+                            {/* Text content */}
+                            <div className="flex lg:w-1/2 flex-col justify-center bg-opacity-50 text-white p-4 h-full">
+                                <h2 className="text-2xl sm:text-3xl font-semibold">{image.content}</h2>
+                                <p className="flex items-center gap-2 py-4">
+                                    <RiLogoutCircleLine className="text-2xl" />
+                                    {image.subcontent}
+                                </p>
                             </div>
-                            <div className="w-250 h-150 " style={{ backgroundImage: `url(${image.src})`, backgroundSize: 'cover', backgroundPosition: 'center', }}>
+
+                            {/* Image content */}
+                            <div className="w-1/2 h-full flex-shrink-0 rounded-xl overflow-hidden">
+                                <img
+                                    src={image.src}
+                                    alt=""
+                                    className="w-full h-full object-cover"
+                                />
                             </div>
                         </div>
                     ))}
                 </div>
             </div>
 
+            {/* Progress bars */}
             <div className="absolute -bottom-5 left-0 right-0 flex justify-center space-x-2">
                 {progress.map((barProgress, index) => (
                     <div
                         key={index}
-                        className={`h-1 w-15 transition-all duration-500 ease-in-out`}
+                        className="h-1 w-15 transition-all duration-500 ease-in-out"
                         style={{
                             backgroundColor: currentIndex === index ? 'white' : 'gray',
                         }}

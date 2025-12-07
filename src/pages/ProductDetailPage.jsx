@@ -8,6 +8,7 @@ import RelatedProducts from '../components/RelatedProducts';
 import reviewService from '../services/reviewService';
 import wishlistService from '../services/wishlistService';
 import recentlyViewedService from '../services/recentlyViewedService';
+import Popup from './Popup';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
 
@@ -57,6 +58,14 @@ function ProductDetailPage() {
   // wishlist state
   const [inWishlist, setInWishlist] = useState(false);
   const [updatingWishlist, setUpdatingWishlist] = useState(false);
+
+  //Popups
+  const [showPopup, setShowPopup] = useState(false);
+  const [popupMessage, setPopupMessage] = useState("");
+  const [popupType, setPopupType] = useState("success");
+  const [confirmAction, setConfirmAction] = useState(null);
+
+
 
   useEffect(() => {
     if (productId) {
@@ -155,22 +164,36 @@ function ProductDetailPage() {
 
   const handleAddToCart = async () => {
     if (!isAuthenticated) {
-      alert('Please login to add items to cart');
-      navigate('/login');
+      setPopupMessage("Please login to add items to cart.");
+      setPopupType("error");
+      setShowPopup(true);
+      navigate("/login");
       return;
     }
 
     try {
       setAddingToCart(true);
+
       await addToCart(product.id, quantity);
-      alert('Product added to cart!');
+
+      // Success Popup
+      setPopupMessage("Product added to cart!");
+      setPopupType("success");
+      setShowPopup(true);
+
     } catch (error) {
-      console.error('Error adding to cart:', error);
-      alert('Failed to add to cart. Please try again.');
+      console.error("Error adding to cart:", error);
+
+      // Error Popup
+      setPopupMessage("Failed to add to cart. Please try again.");
+      setPopupType("error");
+      setShowPopup(true);
+
     } finally {
       setAddingToCart(false);
     }
   };
+
 
   const handleBuyNow = async () => {
     if (!isAuthenticated) {
@@ -312,9 +335,8 @@ function ProductDetailPage() {
                   <button
                     key={index}
                     onClick={() => setSelectedImage(image)}
-                    className={`flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden border-2 ${
-                      selectedImage === image ? 'border-green-600' : 'border-gray-200'
-                    }`}
+                    className={`shrink-0 w-20 h-20 rounded-lg overflow-hidden border-2 ${selectedImage === image ? 'border-green-600' : 'border-gray-200'
+                      }`}
                   >
                     <img
                       src={image}
@@ -391,14 +413,19 @@ function ProductDetailPage() {
               className="flex items-center gap-2 text-gray-700 hover:text-red-500 transition-colors disabled:opacity-50"
             >
               <FaHeart
-                className={`text-xl ${
-                  inWishlist ? 'text-red-500 fill-red-500' : 'text-gray-700'
-                }`}
+                className={`text-xl ${inWishlist ? 'text-red-500 fill-red-500' : 'text-gray-700'
+                  }`}
               />
               <span className="font-semibold">
                 {inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
               </span>
             </button>
+            <Popup
+              show={showPopup}
+              onClose={() => setShowPopup(false)}
+              message={popupMessage}
+            />
+
 
             <div className="flex items-center gap-4">
               <span className="font-semibold text-gray-700">Quantity</span>
@@ -421,9 +448,8 @@ function ProductDetailPage() {
                 </button>
               </div>
               <span
-                className={`font-semibold ${
-                  product.isInStock ? 'text-green-600' : 'text-red-600'
-                }`}
+                className={`font-semibold ${product.isInStock ? 'text-green-600' : 'text-red-600'
+                  }`}
               >
                 {product.availabilityStatus ||
                   (product.isInStock ? 'In Stock' : 'Out of Stock')}
@@ -454,21 +480,19 @@ function ProductDetailPage() {
           <div className="flex border-b border-gray-200 mb-6">
             <button
               onClick={() => setActiveTab('description')}
-              className={`px-6 py-3 font-semibold ${
-                activeTab === 'description'
-                  ? 'text-green-600 border-b-2 border-green-600'
-                  : 'text-gray-600 hover:text-gray-800'
-              }`}
+              className={`px-6 py-3 font-semibold ${activeTab === 'description'
+                ? 'text-green-600 border-b-2 border-green-600'
+                : 'text-gray-600 hover:text-gray-800'
+                }`}
             >
               Description
             </button>
             <button
               onClick={() => setActiveTab('reviews')}
-              className={`px-6 py-3 font-semibold flex items-center gap-2 ${
-                activeTab === 'reviews'
-                  ? 'text-green-600 border-b-2 border-green-600'
-                  : 'text-gray-600 hover:text-gray-800'
-              }`}
+              className={`px-6 py-3 font-semibold flex items-center gap-2 ${activeTab === 'reviews'
+                ? 'text-green-600 border-b-2 border-green-600'
+                : 'text-gray-600 hover:text-gray-800'
+                }`}
             >
               Reviews
               <div className="flex items-center">
@@ -557,8 +581,8 @@ function ProductDetailPage() {
                         {submittingReview
                           ? 'Submitting...'
                           : myReview
-                          ? 'Update review'
-                          : 'Submit review'}
+                            ? 'Update review'
+                            : 'Submit review'}
                       </button>
                     </form>
                   ) : (

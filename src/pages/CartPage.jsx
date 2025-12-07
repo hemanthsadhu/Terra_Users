@@ -3,12 +3,19 @@ import { Link, useNavigate } from 'react-router-dom';
 import { FaTrash, FaMinus, FaPlus, FaShoppingCart, FaArrowLeft } from 'react-icons/fa';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import Popup from './Popup';
 
 function CartPage() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const { cart, cartCount, loading, fetchCart, updateQuantity, removeItem, clearCart } = useCart();
   const [updating, setUpdating] = useState(false);
+  //Pop ups
+  const [showPopup, setShowPopup] = useState(false);
+  const [removeId, setRemoveId] = useState(null);
+  const [popupMessage, setPopupMessage] = useState("");
+  const [popupType, setPopupType] = useState("success");
+  const [confirmAction, setConfirmAction] = useState(null);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -20,7 +27,7 @@ function CartPage() {
 
   const handleQuantityChange = async (cartItemId, newQuantity) => {
     if (newQuantity < 1) return;
-    
+
     try {
       setUpdating(true);
       await updateQuantity(cartItemId, newQuantity);
@@ -31,22 +38,34 @@ function CartPage() {
     }
   };
 
-  const handleRemoveItem = async (productId) => {
-    if (!confirm('Remove this item from cart?')) return;
-    
-    try {
-      setUpdating(true);
-      await removeItem(productId);
-    } catch (error) {
-      alert('Failed to remove item');
-    } finally {
-      setUpdating(false);
-    }
+  const handleRemoveItem = (productId) => {
+    setPopupMessage("Remove this item from cart?");
+    setPopupType("confirm");
+
+    setConfirmAction(() => async () => {
+      try {
+        setUpdating(true);
+        await removeItem(productId);
+
+        setPopupMessage("Item removed from cart.");
+        setPopupType("success");
+        setShowPopup(true);
+
+      } catch (error) {
+        setPopupMessage("Failed to remove item");
+        setPopupType("error");
+        setShowPopup(true);
+      } finally {
+        setUpdating(false);
+      }
+    });
+
+    setShowPopup(true);
   };
 
   const handleClearCart = async () => {
     if (!confirm('Clear all items from cart?')) return;
-    
+
     try {
       setUpdating(true);
       await clearCart();
@@ -132,7 +151,7 @@ function CartPage() {
               <div key={item.id} className="bg-white rounded-lg shadow-md p-4">
                 <div className="flex gap-4">
                   {/* Product Image */}
-                  <Link to={`/products/${item.productId}`} className="flex-shrink-0">
+                  <Link to={`/products/${item.productId}`} className="shrink-0">
                     <img
                       src={item.productImage || '/placeholder-product.png'}
                       alt={item.productName}
@@ -167,6 +186,14 @@ function CartPage() {
                     >
                       <FaTrash />
                     </button>
+                    <Popup
+                      show={showPopup}
+                      message={popupMessage}
+                      type={popupType}
+                      onClose={() => setShowPopup(false)}
+                      onConfirm={confirmAction}   // Works because confirmAction is a function with productId inside closure
+                    />
+
 
                     <div className="flex items-center border border-gray-300 rounded-lg">
                       <button

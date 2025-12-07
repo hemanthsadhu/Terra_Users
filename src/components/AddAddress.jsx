@@ -2,7 +2,7 @@ import React from "react";
 
 const AddAddress = () => {
   return (
-    <div className="h-screen w-full bg-gradient-to-br from-green-50 via-green-100 to-green-200 flex items-center justify-center px-4">
+    <div className="h-screen w-full bg-linear-to-br from-green-50 via-green-100 to-green-200 flex items-center justify-center px-4">
 
       {/* CENTER FORM */}
       <div

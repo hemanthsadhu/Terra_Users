@@ -127,6 +127,7 @@ function TerraNavbar() {
   };
 
   return (
+    <>
     <header className="fixed top-0 left-0 w-full bg-[#9AE69A] flex flex-col md:flex-row items-center justify-between px-4 py-2 min-h-[54px] shadow-md z-50">
 
       {/* Logo + Brand Name */}
@@ -290,6 +291,8 @@ function TerraNavbar() {
         </div>
       </div>
     </header>
+    <div style={{ height: '54px' }}></div>
+    </>
   );
 }
 

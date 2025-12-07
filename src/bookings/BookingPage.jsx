@@ -8,7 +8,10 @@ import App2 from "../assets/Appointment2.png";
 import { useNavigate } from "react-router-dom";
 
 const BookingPage = () => {
-  const [currentPage, setCurrentPage] = useState("empty");
+  const [currentPage, setCurrentPage] = useState(
+    JSON.parse(localStorage.getItem("bookings"))?.length > 0 ? "myBookings" : "empty"
+  );
+
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -22,6 +25,7 @@ const BookingPage = () => {
   const [bookings, setBookings] = useState([]);
   const [showAllUpcoming, setShowAllUpcoming] = useState(false);
   const [showAllPrevious, setShowAllPrevious] = useState(false);
+
   const navigate = useNavigate();
   const todayDate = new Date().toISOString().split("T")[0];
   const today = new Date();
@@ -47,6 +51,7 @@ const BookingPage = () => {
   const upcomingBookings = bookings
     .filter((b) => new Date(b.date) >= today)
     .sort((a, b) => new Date(a.date) - new Date(b.date));
+
   const previousBookings = bookings
     .filter((b) => new Date(b.date) < today)
     .sort((a, b) => new Date(b.date) - new Date(a.date));
@@ -81,7 +86,6 @@ const BookingPage = () => {
     </div>
   );
 
-  // ---------- COMPONENTS ----------
   const EmptyBooking = () => (
     <div className="flex flex-col justify-center items-center min-h-screen p-6">
       <button
@@ -135,6 +139,7 @@ const BookingPage = () => {
                 />
               </div>
             ))}
+
             <div className="flex items-center justify-between">
               <label className="font-semibold w-36 text-green-700">Type of service :</label>
               <select
@@ -148,6 +153,7 @@ const BookingPage = () => {
                 <option>Grooming</option>
               </select>
             </div>
+
             <div className="flex items-start justify-between">
               <label className="font-semibold w-36 text-green-700">Description :</label>
               <textarea
@@ -269,7 +275,6 @@ const BookingPage = () => {
     </div>
   );
 
-  // ---------- RENDER BASED ON PAGE ----------
   if (currentPage === "empty") return <EmptyBooking />;
   if (currentPage === "book") return <BookAppointment />;
   if (currentPage === "myBookings") return <MyBookings />;

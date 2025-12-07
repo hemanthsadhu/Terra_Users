@@ -75,7 +75,7 @@ const LandingPage = () => {
                 {/* Featured Products with Pagination */}
                 <section className="px-6 py-5">
                     <h1 className="text-3xl font-bold mb-7 pl-5 sm:pl-20">Products</h1>
-                    <FeaturedProducts productsPerPage={4} />
+                    <FeaturedProducts productsPerPage={8} />
                 </section>
 
                 <br /><br /><br /><br /><br />

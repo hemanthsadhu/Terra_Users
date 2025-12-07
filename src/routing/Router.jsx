@@ -27,6 +27,9 @@ import UserLayout from "../layouts/UserLayout";
 import WishlistPage from "../pages/WishlistPage";
 import RecentlyViewedPage from "../pages/RecentlyViewedPage";
 import ContactPopup from "../components/ContactPopup";
+import Faq from "../components/Faq";
+import PrivacyPolicy from "../components/PrivacyPolicy";
+import ReturnPolicy from "../components/ReturnPolicy";
 
 const router = createBrowserRouter([
   {
@@ -190,8 +193,22 @@ const router = createBrowserRouter([
   },
   {
     path: "/contact",
-    element: <ContactPopup/>
+    element: <ContactPopup onClose={() => window.history.back()} />
   },
+  {
+    path: "/faq",
+    element: <Faq/>
+  },
+  {
+    path: "/privacy",
+    element: <PrivacyPolicy/>
+  },
+  {
+    path: "/return",
+    element: <ReturnPolicy/>
+
+  },
+  
   {
     path: "*",
     element: <ErrorBoundary />

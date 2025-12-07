@@ -100,7 +100,7 @@ const LandingPage = () => {
 
                 {/* Popular Products */}
                 <section className="px-6 py-5">
-                    <h1 className="text-3xl font-bold mb-7 pl-5 sm:pl-20">Popular Products</h1>
+                    <h1 className="text-3xl font-bold mb-7 pl-5 sm:pl-20">Products</h1>
                     <FeaturedProducts/>
                 </section>
 

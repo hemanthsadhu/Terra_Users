@@ -24,22 +24,22 @@ function Footer() {
             <h3 className="font-bold text-gray-900 mb-4 text-lg">Help</h3>
             <ul className="space-y-2">
               <li>
-                <Link to="/payments" className="text-gray-700 hover:text-green-600 transition-colors">
+                <Link to="/faq" className="text-gray-700 hover:text-green-600 transition-colors">
                   Payments
                 </Link>
               </li>
               <li>
-                <Link to="/shipping" className="text-gray-700 hover:text-green-600 transition-colors">
+                <Link to="/faq" className="text-gray-700 hover:text-green-600 transition-colors">
                   Shipping
                 </Link>
               </li>
               <li>
-                <Link to="/cancellation" className="text-gray-700 hover:text-green-600 transition-colors">
+                <Link to="/faq" className="text-gray-700 hover:text-green-600 transition-colors">
                   Cancellation & Link
                 </Link>
               </li>
               <li>
-                <Link to="/returns" className="text-gray-700 hover:text-green-600 transition-colors">
+                <Link to="/faq" className="text-gray-700 hover:text-green-600 transition-colors">
                   Returns
                 </Link>
               </li>
@@ -56,7 +56,7 @@ function Footer() {
             <h3 className="font-bold text-gray-900 mb-4 text-lg">Consumer policy</h3>
             <ul className="space-y-2">
               <li>
-                <Link to="/terms" className="text-gray-700 hover:text-green-600 transition-colors">
+                <Link to="/privacy" className="text-gray-700 hover:text-green-600 transition-colors">
                   Terms and Conditions
                 </Link>
               </li>
@@ -66,17 +66,17 @@ function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/shipping-policy" className="text-gray-700 hover:text-green-600 transition-colors">
+                <Link to="/privacy" className="text-gray-700 hover:text-green-600 transition-colors">
                   Shipping Policy
                 </Link>
               </li>
               <li>
-                <Link to="/cancellation-policy" className="text-gray-700 hover:text-green-600 transition-colors">
+                <Link to="/privacy" className="text-gray-700 hover:text-green-600 transition-colors">
                   Cancellation Policy
                 </Link>
               </li>
               <li>
-                <Link to="/return-policy" className="text-gray-700 hover:text-green-600 transition-colors">
+                <Link to="/return" className="text-gray-700 hover:text-green-600 transition-colors">
                   Return Policy
                 </Link>
               </li>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { FaPlus, FaRegSmile, FaTelegramPlane } from "react-icons/fa";
 
-const ContactPopup = ({ open, onClose }) => {
+const ContactPopup = ({ open = true, onClose }) => {
   const [showChat, setShowChat] = useState(false);
 
   // Reset chat screen every time popup opens

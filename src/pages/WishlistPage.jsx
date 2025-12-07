@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import wishlistService from "../services/wishlistService";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate, Link } from "react-router-dom";
+import EmptyWishlist from "./EmptyWishList";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
 
@@ -73,17 +74,7 @@ export default function WishlistPage() {
         {error && <p className="text-red-600 mb-3 text-sm">{error}</p>}
 
         {items.length === 0 ? (
-          <div className="text-center py-10">
-            <p className="text-gray-600 mb-4">
-              Your wishlist is empty. Start adding products you love.
-            </p>
-            <Link
-              to="/products"
-              className="inline-block px-6 py-2 bg-green-600 text-white rounded-full text-sm font-semibold hover:bg-green-700"
-            >
-              Browse products
-            </Link>
-          </div>
+          <EmptyWishlist />
         ) : (
           <div className="space-y-4">
             {items.map((item) => (

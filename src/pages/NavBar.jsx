@@ -196,11 +196,21 @@ function TerraNavbar() {
               className="w-[140px] sm:w-[180px] md:w-60 lg:w-[320px] bg-white text-gray-700 rounded-full pl-4 pr-4 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
             />
           </form>
+          <div className="relative">
+            <button
+              onClick={() => {
+                if (!isAuthenticated) {
+                  navigate("/login");  
+                } else {
+                  navigate("/wishlist");
+                }
+              }}
+            >
+              <FaHeart className="text-lg sm:text-xl md:text-2xl text-gray-800 hover:text-red-500 cursor-pointer transition-colors" />
+            </button>
+        </div>
 
-          {/* Wishlist Icon */}
-          <Link to="/wishlist" className="relative">
-            <FaHeart className="text-lg sm:text-xl md:text-2xl text-gray-800 hover:text-red-500 cursor-pointer transition-colors" />
-          </Link>
+
 
           {/* Cart Icon with Badge */}
           <Link to="/cart" className="relative">

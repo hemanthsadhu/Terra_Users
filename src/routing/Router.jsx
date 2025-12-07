@@ -31,6 +31,8 @@ import Faq from "../components/Faq";
 import PrivacyPolicy from "../components/PrivacyPolicy";
 import ReturnPolicy from "../components/ReturnPolicy";
 
+import BookingPage from "../bookings/BookingPage";
+
 const router = createBrowserRouter([
   {
     path: "/",
@@ -125,9 +127,7 @@ const router = createBrowserRouter([
           {
             path: "mybookings",
             element: (
-              <div className="p-6">
-                <h1 className="text-2xl font-bold">My Bookings</h1>
-              </div>
+             <BookingPage/>
             ),
           },
           {

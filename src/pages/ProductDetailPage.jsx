@@ -283,7 +283,10 @@ function ProductDetailPage() {
       }
     } catch (err) {
       console.error('Wishlist error:', err);
-      alert(err.message || 'Failed to update wishlist');
+      // error Popup
+      setPopupMessage(err.message);
+      setPopupType("error");
+      setShowPopup(true);
     } finally {
       setUpdatingWishlist(false);
     }

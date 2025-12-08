@@ -1,5 +1,5 @@
 import React from 'react'
-import TerraNavbar from '../modules/UserNavbar'
+import NavBar from '../pages/NavBar' 
 import pleaseLoginImage from '/pleaseLoginImage.png'
 import { FaArrowLeftLong } from "react-icons/fa6";
 import { useNavigate } from 'react-router-dom';
@@ -10,7 +10,7 @@ export default function WishlistNoLogin() {
 
     return (
         <div className="min-h-screen bg-white">
-            <TerraNavbar/>
+            <NavBar/>
 
             {/* Back Arrow Button */}
             <div className="px-4 pt-6 sm:px-6 md:px-8">

@@ -31,6 +31,7 @@ import Faq from "../components/Faq";
 import PrivacyPolicy from "../components/PrivacyPolicy";
 import ReturnPolicy from "../components/ReturnPolicy";
 import WishlistNoLogin from "../components/WishlistNoLogin";
+import CartNoLogin from "../components/CartNoLogin";
 
 const router = createBrowserRouter([
   {
@@ -217,6 +218,10 @@ const router = createBrowserRouter([
   {
     path: "/wishlistNoLogin",
     element: <WishlistNoLogin/>
+  },
+  {
+    path: "/cartNoLogin",
+    element: <CartNoLogin/>
   }
 ]);
 

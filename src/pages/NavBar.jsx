@@ -14,9 +14,11 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext"; // ✅ ADD THIS
 import { CATEGORY_MAP, buildProductUrl } from "../utils/categoryMapping";
+import ContactModal from "../components/ContactPopup";
 
 
 function TerraNavbar() {
+   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState("");
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -175,12 +177,17 @@ function TerraNavbar() {
             {hovered === "AQUATIC" && renderDropdownMenu("AQUATIC")}
           </div>
 
-          <Link
-            to="/contact"
+          <button
+            onClick={()=>{setOpen(true)}}
             className="flex items-center text-gray-800 font-semibold cursor-pointer hover:text-green-700 transition-colors"
           >
             Contact Us
-          </Link>
+          </button>
+          {/* Contact PopUp */}
+          <ContactModal
+            isOpen={open}
+            onClose={() => setOpen(false)}
+          />
         </nav>
 
         {/* Search and Icons */}

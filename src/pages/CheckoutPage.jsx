@@ -5,19 +5,27 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import orderService from '../services/orderService';
 import { getAuthHeaders } from '../utils/authUtils'; // ✅ ADD THIS
+import Popup from './Popup';
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
 
 function CheckoutPage() {
   const navigate = useNavigate();
   const { isAuthenticated, user } = useAuth();
   const { cart, clearCart } = useCart();
-  
+
   const [addresses, setAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState(null);
   const [notes, setNotes] = useState('');
   const [couponCode, setCouponCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [fetchingAddresses, setFetchingAddresses] = useState(true);
+
+  //Popups
+  const [confirmAction, setConfirmAction] = useState(null);
+  const [showPopup, setShowPopup] = useState(false);
+  const [popupMessage, setPopupMessage] = useState("");
+  const [popupType, setPopupType] = useState("success");
+
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -63,36 +71,53 @@ function CheckoutPage() {
 
   const handlePlaceOrder = async () => {
     if (!selectedAddressId) {
-      alert('Please select a delivery address');
+      setPopupMessage("Please select a delivery address.");
+      setPopupType("error");
+      setShowPopup(true);
       return;
     }
 
-    if (!confirm('Place order with the selected items?')) {
-      return;
-    }
+    // Step 1: Ask for confirmation
+    setPopupMessage("Place order with the selected items?");
+    setPopupType("confirm");
+    setShowPopup(true);
 
-    try {
-      setLoading(true);
-      const response = await orderService.createOrder(
-        selectedAddressId,
-        notes,
-        couponCode
-      );
+    // Step 2: Store the real action to run after YES
+    setConfirmAction(() => async () => {
 
-      if (response.success) {
-        // Clear cart after successful order
-        await clearCart();
-        
-        // Navigate to order confirmation
-        navigate(`/order-confirmation/${response.data.id}`);
+      try {
+        setLoading(true);
+
+        const response = await orderService.createOrder(
+          selectedAddressId,
+          notes,
+          couponCode
+        );
+
+        if (response.success) {
+          // Show success popup
+          setPopupMessage("Order placed successfully!");
+          setPopupType("success");
+          setShowPopup(true);
+
+          // Clear cart
+          await clearCart();
+
+          // Navigate to confirmation page
+          navigate(`/order-confirmation/${response.data.id}`);
+        }
+
+      } catch (error) {
+        setPopupMessage("Failed to place order: " + error.message);
+        setPopupType("error");
+        setShowPopup(true);
+      } finally {
+        setLoading(false);
       }
-    } catch (error) {
-      console.error('Error placing order:', error);
-      alert('Failed to place order: ' + error.message);
-    } finally {
-      setLoading(false);
-    }
+
+    });
   };
+
 
   if (fetchingAddresses) {
     return (
@@ -151,11 +176,10 @@ function CheckoutPage() {
                     <div
                       key={address.id}
                       onClick={() => setSelectedAddressId(address.id)}
-                      className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
-                        selectedAddressId === address.id
-                          ? 'border-green-600 bg-green-50'
-                          : 'border-gray-200 hover:border-green-300'
-                      }`}
+                      className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${selectedAddressId === address.id
+                        ? 'border-green-600 bg-green-50'
+                        : 'border-gray-200 hover:border-green-300'
+                        }`}
                     >
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
@@ -181,7 +205,7 @@ function CheckoutPage() {
                           </p>
                         </div>
                         {selectedAddressId === address.id && (
-                          <FaCheckCircle className="text-green-600 text-xl flex-shrink-0" />
+                          <FaCheckCircle className="text-green-600 text-xl shrink-0" />
                         )}
                       </div>
                     </div>
@@ -295,6 +319,13 @@ function CheckoutPage() {
               >
                 {loading ? 'Placing Order...' : 'Place Order'}
               </button>
+              <Popup
+                show={showPopup}
+                message={popupMessage}
+                type={popupType}
+                onClose={() => setShowPopup(false)}
+                onConfirm={confirmAction}
+              />
 
               <p className="text-xs text-gray-500 text-center">
                 By placing order, you agree to our Terms & Conditions

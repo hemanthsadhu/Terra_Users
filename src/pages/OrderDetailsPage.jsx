@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { FaArrowLeft, FaMapMarkerAlt, FaBox } from 'react-icons/fa';
 import orderService from '../services/orderService';
+import Popup from './Popup';
 
 function OrderDetailsPage() {
   const { orderId } = useParams();
@@ -9,6 +10,45 @@ function OrderDetailsPage() {
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState(false);
+  //Pop ups
+
+  const [showPopup, setShowPopup] = useState(false);
+  const [popupMessage, setPopupMessage] = useState("");
+  const [popupType, setPopupType] = useState("success");
+  const [confirmAction, setConfirmAction] = useState(null);
+
+
+
+  
+  const handleCancelOrder = () => {
+    setPopupMessage("Are you sure you want to cancel this order?");
+    setPopupType("confirm");
+
+    setConfirmAction(() => async () => {
+      try {
+        setCancelling(true);
+        const response = await orderService.cancelOrder(orderId);
+
+        if (response.success) {
+          setPopupMessage("Order cancelled successfully!");
+          setPopupType("success");
+          setShowPopup(true);
+          fetchOrderDetails();
+        }
+
+      } catch (error) {
+        setPopupMessage("Failed to cancel order: " + error.message);
+        setPopupType("error");
+        setShowPopup(true);
+      } finally {
+        setCancelling(false);
+      }
+    });
+
+    setShowPopup(true);
+  };
+
+
 
   useEffect(() => {
     fetchOrderDetails();
@@ -32,25 +72,7 @@ function OrderDetailsPage() {
     }
   };
 
-  const handleCancelOrder = async () => {
-    if (!window.confirm('Are you sure you want to cancel this order?')) {
-      return;
-    }
 
-    try {
-      setCancelling(true);
-      const response = await orderService.cancelOrder(orderId);
-      if (response.success) {
-        alert('Order cancelled successfully');
-        fetchOrderDetails();
-      }
-    } catch (error) {
-      console.error('❌ Error cancelling order:', error);
-      alert('Failed to cancel order: ' + error.message);
-    } finally {
-      setCancelling(false);
-    }
-  };
 
   const handleReviewProduct = (item) => {
     if (!item?.productId) {
@@ -62,7 +84,7 @@ function OrderDetailsPage() {
     // ✅ Try both /product and /products routes
     const productPath = `/products/${item.productId}?orderId=${order.id}`;
     console.log('🔗 Navigating to review page:', productPath);
-    
+
     try {
       navigate(productPath);
     } catch (err) {
@@ -138,7 +160,16 @@ function OrderDetailsPage() {
             >
               {cancelling ? 'Cancelling...' : 'Cancel Order'}
             </button>
+
           )}
+          <Popup
+            show={showPopup}
+            message={popupMessage}
+            type={popupType}
+            onClose={() => setShowPopup(false)}
+            onConfirm={confirmAction}
+          />
+
         </div>
 
         {/* Order Status Card */}

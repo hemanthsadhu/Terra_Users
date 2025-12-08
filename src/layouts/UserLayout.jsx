@@ -46,7 +46,7 @@ export default function UserLayout() {
               <span>My Orders</span>
             </NavLink>
 
-            <NavLink
+            {/* <NavLink
               to="/usersdashboard/myplants"
               className={({ isActive }) =>
                 `flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
@@ -58,7 +58,7 @@ export default function UserLayout() {
             >
               <FaLeaf />
               <span>My Plants</span>
-            </NavLink>
+            </NavLink> */}
 
             <NavLink
               to="/usersdashboard/mybookings"

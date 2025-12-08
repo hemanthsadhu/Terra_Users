@@ -145,8 +145,8 @@ function Footer() {
                 </div>
                 <div className="flex items-center gap-3">
                   <FaEnvelope className="text-green-600" />
-                  <a href="mailto:Terraemlshopja@gmail.com" className="text-gray-700 hover:text-green-600">
-                    Terraemlshopja@gmail.com
+                  <a href="mailto:terraonlineshopping@gmail.com" className="text-gray-700 hover:text-green-600">
+                    terraonlineshopping@gmail.com
                   </a>
                 </div>
               </div>

@@ -317,7 +317,7 @@ function TerraNavbar() {
           </div>
         </div>
       </header>
-      <div style={{ height: "54px" }}></div>
+      <div style={{ height: "42px" }}></div>
     </>
   );
 }

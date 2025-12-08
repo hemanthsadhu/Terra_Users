@@ -8,7 +8,7 @@ import {
   FaBox,
   FaCog,
   FaSignOutAlt,
-  FaSignInAlt
+  FaSignInAlt,
 } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -49,15 +49,15 @@ function TerraNavbar() {
 
   const handleLogout = () => {
     try {
-      console.log('🔓 Logging out...');
+      console.log("🔓 Logging out...");
       setShowUserMenu(false);
       logout();
       setTimeout(() => {
-        window.location.href = '/login';
+        window.location.href = "/login";
       }, 100);
     } catch (error) {
-      console.error('Logout error:', error);
-      window.location.href = '/login';
+      console.error("Logout error:", error);
+      window.location.href = "/login";
     }
   };
 
@@ -100,7 +100,10 @@ function TerraNavbar() {
 
           if (item.isHeader) {
             return (
-              <div key={`header-${index}`} className="px-4 py-2 text-green-700 font-semibold text-sm">
+              <div
+                key={`header-${index}`}
+                className="px-4 py-2 text-green-700 font-semibold text-sm"
+              >
                 {item.label}
               </div>
             );
@@ -129,53 +132,56 @@ function TerraNavbar() {
   };
 
   return (
-    <header className="fixed top-0 left-0 w-full bg-[#9AE69A] flex flex-col md:flex-row items-center justify-between px-4 py-2 min-h-[54px] shadow-md z-50">
+    <>
+      <header className="fixed top-0 left-0 w-full bg-[#9AE69A] flex flex-col md:flex-row items-center justify-between px-4 py-2 min-h-[54px] shadow-md z-50">
+        {/* Logo + Brand Name */}
+        <Link
+          to="/"
+          className="font-bold text-2xl flex items-center gap-2 mb-2 md:mb-0"
+        >
+          <img src="/navlogo.png" alt="Terra Logo" className="h-8 w-8" />
+          TERRA
+        </Link>
 
-      {/* Logo + Brand Name */}
-      <Link to="/" className="font-bold text-2xl flex items-center gap-2 mb-2 md:mb-0">
-        <img src="/navlogo.png" alt="Terra Logo" className="h-8 w-8" />
-        TERRA
-      </Link>
+        {/* Main Nav & Icons */}
+        <div className="flex flex-col md:flex-row flex-1 items-center justify-between w-full max-w-6xl">
+          {/* Navigation Links */}
+          <nav className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-8 mb-2 md:mb-0 md:ml-10">
+            {/* Pets Dropdown */}
+            <div
+              className="relative group"
+              onMouseEnter={() => handleMouseEnter("PETS")}
+              onMouseLeave={handleMouseLeave}
+            >
+              <span className="flex items-center text-gray-800 font-semibold cursor-pointer hover:text-green-700 transition-colors py-2">
+                Pets <FaChevronDown className="ml-1 text-xs" />
+              </span>
+              {hovered === "PETS" && renderDropdownMenu("PETS")}
+            </div>
 
-      {/* Main Nav & Icons */}
-      <div className="flex flex-col md:flex-row flex-1 items-center justify-between w-full max-w-6xl">
-        {/* Navigation Links */}
-        <nav className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-8 mb-2 md:mb-0 md:ml-10">
-          {/* Pets Dropdown */}
-          <div
-            className="relative group"
-            onMouseEnter={() => handleMouseEnter("PETS")}
-            onMouseLeave={handleMouseLeave}
-          >
-            <span className="flex items-center text-gray-800 font-semibold cursor-pointer hover:text-green-700 transition-colors py-2">
-              Pets <FaChevronDown className="ml-1 text-xs" />
-            </span>
-            {hovered === "PETS" && renderDropdownMenu("PETS")}
-          </div>
+            {/* Plants Dropdown */}
+            <div
+              className="relative group"
+              onMouseEnter={() => handleMouseEnter("PLANTS")}
+              onMouseLeave={handleMouseLeave}
+            >
+              <span className="flex items-center text-gray-800 font-semibold cursor-pointer hover:text-green-700 transition-colors py-2">
+                Plants <FaChevronDown className="ml-1 text-xs" />
+              </span>
+              {hovered === "PLANTS" && renderDropdownMenu("PLANTS")}
+            </div>
 
-          {/* Plants Dropdown */}
-          <div
-            className="relative group"
-            onMouseEnter={() => handleMouseEnter("PLANTS")}
-            onMouseLeave={handleMouseLeave}
-          >
-            <span className="flex items-center text-gray-800 font-semibold cursor-pointer hover:text-green-700 transition-colors py-2">
-              Plants <FaChevronDown className="ml-1 text-xs" />
-            </span>
-            {hovered === "PLANTS" && renderDropdownMenu("PLANTS")}
-          </div>
-
-          {/* Aquatic Dropdown */}
-          <div
-            className="relative group"
-            onMouseEnter={() => handleMouseEnter("AQUATIC")}
-            onMouseLeave={handleMouseLeave}
-          >
-            <span className="flex items-center text-gray-800 font-semibold cursor-pointer hover:text-green-700 transition-colors py-2">
-              Aquatic <FaChevronDown className="ml-1 text-xs" />
-            </span>
-            {hovered === "AQUATIC" && renderDropdownMenu("AQUATIC")}
-          </div>
+            {/* Aquatic Dropdown */}
+            <div
+              className="relative group"
+              onMouseEnter={() => handleMouseEnter("AQUATIC")}
+              onMouseLeave={handleMouseLeave}
+            >
+              <span className="flex items-center text-gray-800 font-semibold cursor-pointer hover:text-green-700 transition-colors py-2">
+                Aquatic <FaChevronDown className="ml-1 text-xs" />
+              </span>
+              {hovered === "AQUATIC" && renderDropdownMenu("AQUATIC")}
+            </div>
 
           <button
             onClick={()=>{setOpen(true)}}
@@ -190,90 +196,110 @@ function TerraNavbar() {
           />
         </nav>
 
-        {/* Search and Icons */}
-        <div className="flex items-center space-x-2 md:space-x-4">
-          {/* Search Bar */}
-          <form onSubmit={handleSearch} className="relative">
-            <input
-              type="text"
-              placeholder="Search products..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-[140px] sm:w-[180px] md:w-60 lg:w-[320px] bg-white text-gray-700 rounded-full pl-4 pr-4 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
-            />
-          </form>
+          {/* Search and Icons */}
+          <div className="flex items-center space-x-2 md:space-x-4">
+            {/* Search Bar */}
+            <form onSubmit={handleSearch} className="relative">
+              <input
+                type="text"
+                placeholder="Search products..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-[140px] sm:w-[180px] md:w-60 lg:w-[320px] bg-white text-gray-700 rounded-full pl-4 pr-4 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
+              />
+            </form>
 
-          {/* Wishlist Icon */}
-          <Link to="/wishlist" className="relative">
-            <FaHeart className="text-lg sm:text-xl md:text-2xl text-gray-800 hover:text-red-500 cursor-pointer transition-colors" />
-          </Link>
+            {/* Wishlist Icon */}
+            <button
+              onClick={() => {
+                if (!isAuthenticated) {
+                  navigate("/wishlistNoLogin"); // 🔥 Show WishlistNoLogin
+                }
+              }}
+              className="relative"
+            >
+              <FaHeart className="text-lg sm:text-xl md:text-2xl text-gray-800 hover:text-red-500 cursor-pointer transition-colors" />
+            </button>
 
-          {/* Cart Icon with Badge */}
-          <Link to="/cart" className="relative">
-            <FaShoppingCart className="text-lg sm:text-xl md:text-2xl text-gray-800 hover:text-green-700 cursor-pointer transition-colors" />
-            {/* ✅ CART COUNT BADGE */}
-            {isAuthenticated && cartCount > 0 && (
-              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
-                {cartCount > 9 ? '9+' : cartCount}
-              </span>
-            )}
-          </Link>
+            {/* Cart Icon with Badge */}
+            <button
+              onClick={() => {
+                if (!isAuthenticated) {
+                  navigate("/cartNoLogin"); // 🔥 Show CartNoLogin page
+                } else {
+                  navigate("/cart"); // 🔥 Show real cart
+                }
+              }}
+              className="relative"
+            >
+              <FaShoppingCart className="text-lg sm:text-xl md:text-2xl text-gray-800 hover:text-green-700 cursor-pointer transition-colors" />
 
-          {/* User Profile/Login Icon */}
-          {isAuthenticated ? (
-            <div className="relative" ref={userMenuRef}>
-              <button
-                onClick={() => setShowUserMenu(!showUserMenu)}
-                className="flex items-center space-x-2 hover:bg-green-100 rounded-full p-2 transition-colors"
-              >
-                {user?.profileImageUrl ? (
-                  <img
-                    src={user.profileImageUrl}
-                    alt={user.fullName}
-                    className="h-8 w-8 rounded-full object-cover"
-                  />
-                ) : (
-                  <FaUserCircle className="text-2xl text-gray-800" />
-                )}
-                <FaChevronDown className="text-xs text-gray-600" />
-              </button>
+              {isAuthenticated && cartCount > 0 && (
+                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
+                  {cartCount > 9 ? "9+" : cartCount}
+                </span>
+              )}
+            </button>
 
-              {/* User Dropdown Menu */}
-              {showUserMenu && (
-                <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl py-2 z-50 border border-gray-200">
-                  <div className="px-4 py-3 border-b border-gray-200">
-                    <p className="text-sm font-semibold text-gray-800">{user?.fullName}</p>
-                    <p className="text-xs text-gray-500 truncate">{user?.email}</p>
-                  </div>
+            {/* User Profile/Login Icon */}
+            {isAuthenticated ? (
+              <div className="relative" ref={userMenuRef}>
+                <button
+                  onClick={() => setShowUserMenu(!showUserMenu)}
+                  className="flex items-center space-x-2 hover:bg-green-100 rounded-full p-2 transition-colors"
+                >
+                  {user?.profileImageUrl ? (
+                    <img
+                      src={user.profileImageUrl}
+                      alt={user.fullName}
+                      className="h-8 w-8 rounded-full object-cover"
+                    />
+                  ) : (
+                    <FaUserCircle className="text-2xl text-gray-800" />
+                  )}
+                  <FaChevronDown className="text-xs text-gray-600" />
+                </button>
 
-                  <Link
-                    to="/usersdashboard"
-                    onClick={() => setShowUserMenu(false)}
-                    className="flex items-center px-4 py-2 hover:bg-green-50 text-gray-700"
-                  >
-                    <FaUser className="mr-3 text-green-600" />
-                    My Profile
-                  </Link>
+                {/* User Dropdown Menu */}
+                {showUserMenu && (
+                  <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl py-2 z-50 border border-gray-200">
+                    <div className="px-4 py-3 border-b border-gray-200">
+                      <p className="text-sm font-semibold text-gray-800">
+                        {user?.fullName}
+                      </p>
+                      <p className="text-xs text-gray-500 truncate">
+                        {user?.email}
+                      </p>
+                    </div>
 
-                  <Link
-                    to="/usersdashboard/myorders"
-                    onClick={() => setShowUserMenu(false)}
-                    className="flex items-center px-4 py-2 hover:bg-green-50 text-gray-700"
-                  >
-                    <FaBox className="mr-3 text-green-600" />
-                    My Orders
-                  </Link>
+                    <Link
+                      to="/usersdashboard"
+                      onClick={() => setShowUserMenu(false)}
+                      className="flex items-center px-4 py-2 hover:bg-green-50 text-gray-700"
+                    >
+                      <FaUser className="mr-3 text-green-600" />
+                      My Profile
+                    </Link>
 
-                  <Link
-                    to="/usersdashboard/accountsettings"
-                    onClick={() => setShowUserMenu(false)}
-                    className="flex items-center px-4 py-2 hover:bg-green-50 text-gray-700"
-                  >
-                    <FaCog className="mr-3 text-green-600" />
-                    Settings
-                  </Link>
+                    <Link
+                      to="/usersdashboard/myorders"
+                      onClick={() => setShowUserMenu(false)}
+                      className="flex items-center px-4 py-2 hover:bg-green-50 text-gray-700"
+                    >
+                      <FaBox className="mr-3 text-green-600" />
+                      My Orders
+                    </Link>
 
-                  <hr className="my-2" />
+                    <Link
+                      to="/usersdashboard/accountsettings"
+                      onClick={() => setShowUserMenu(false)}
+                      className="flex items-center px-4 py-2 hover:bg-green-50 text-gray-700"
+                    >
+                      <FaCog className="mr-3 text-green-600" />
+                      Settings
+                    </Link>
+
+                    <hr className="my-2" />
 
                   <button
                     onClick={handleLogout}

@@ -14,7 +14,7 @@ export default function WishlistNoLogin() {
             {/* Back Arrow Button */}
             <div className="px-4 pt-6 sm:px-6 md:px-8">
                 <button
-                    onClick={() => navigate("/landingpage")}
+                    onClick={() => navigate("/")}
                     aria-label="Go back"
                     className="inline-flex items-center gap-2 text-2xl p-2 rounded-md hover:bg-gray-100 active:scale-95 transition"
                 >
@@ -56,7 +56,7 @@ export default function WishlistNoLogin() {
 
                         {/* Signup Navigate */}
                         <button
-                            onClick={() => navigate("/signup")}
+                            onClick={() => navigate("/register")}
                             className="w-full sm:w-auto px-4 py-2 rounded-md border border-green-300 text-emerald-800 font-medium hover:bg-gray-50 active:scale-95 transition"
                         >
                             Sign up

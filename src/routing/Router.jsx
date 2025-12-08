@@ -30,6 +30,7 @@ import ContactPopup from "../components/ContactPopup";
 import Faq from "../components/Faq";
 import PrivacyPolicy from "../components/PrivacyPolicy";
 import ReturnPolicy from "../components/ReturnPolicy";
+import WishlistNoLogin from "../components/WishlistNoLogin";
 
 const router = createBrowserRouter([
   {
@@ -212,6 +213,10 @@ const router = createBrowserRouter([
   {
     path: "*",
     element: <ErrorBoundary />
+  },
+  {
+    path: "/wishlistNoLogin",
+    element: <WishlistNoLogin/>
   }
 ]);
 

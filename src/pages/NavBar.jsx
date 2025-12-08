@@ -18,7 +18,7 @@ import ContactModal from "../components/ContactPopup";
 
 
 function TerraNavbar() {
-   const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState("");
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -183,18 +183,18 @@ function TerraNavbar() {
               {hovered === "AQUATIC" && renderDropdownMenu("AQUATIC")}
             </div>
 
-          <button
-            onClick={()=>{setOpen(true)}}
-            className="flex items-center text-gray-800 font-semibold cursor-pointer hover:text-green-700 transition-colors"
-          >
-            Contact Us
-          </button>
-          {/* Contact PopUp */}
-          <ContactModal
-            isOpen={open}
-            onClose={() => setOpen(false)}
-          />
-        </nav>
+            <button
+              onClick={() => { setOpen(true) }}
+              className="flex items-center text-gray-800 font-semibold cursor-pointer hover:text-green-700 transition-colors"
+            >
+              Contact Us
+            </button>
+            {/* Contact PopUp */}
+            <ContactModal
+              isOpen={open}
+              onClose={() => setOpen(false)}
+            />
+          </nav>
 
           {/* Search and Icons */}
           <div className="flex items-center space-x-2 md:space-x-4">
@@ -214,6 +214,8 @@ function TerraNavbar() {
               onClick={() => {
                 if (!isAuthenticated) {
                   navigate("/wishlistNoLogin"); // 🔥 Show WishlistNoLogin
+                } else {
+                  navigate("/wishlist");
                 }
               }}
               className="relative"
@@ -321,8 +323,9 @@ function TerraNavbar() {
             </Link>
           )}
         </div>
-      </div>
-    </header>
+      </header>
+      <div style={{ height: "42px" }}></div>
+    </>
   );
 }
 

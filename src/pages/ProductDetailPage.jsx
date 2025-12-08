@@ -165,9 +165,12 @@ function ProductDetailPage() {
   const handleAddToCart = async () => {
     if (!isAuthenticated) {
       setPopupMessage("Please login to add items to cart.");
-      setPopupType("error");
+      setPopupType("confirm");
+      setConfirmAction(() => async () => {
+        await navigate("/login");
+      })
       setShowPopup(true);
-      navigate("/login");
+      // navigate("/login");
       return;
     }
 
@@ -197,8 +200,14 @@ function ProductDetailPage() {
 
   const handleBuyNow = async () => {
     if (!isAuthenticated) {
-      alert('Please login to proceed');
-      navigate('/login');
+      // alert('Please login to proceed');
+      setPopupMessage("Please login to proceed");
+      setPopupType("confirm");
+      setConfirmAction(() => async () => {
+        console.log("Navgating to login..")
+        await navigate('/login');
+      })
+      setShowPopup(true);
       return;
     }
 
@@ -208,7 +217,9 @@ function ProductDetailPage() {
       navigate('/cart');
     } catch (error) {
       console.error('Error:', error);
-      alert('Failed to proceed. Please try again.');
+      setPopupMessage("Failed to proceed. Please try again.");
+      setPopupType("error");
+      setShowPopup(true);
     } finally {
       setAddingToCart(false);
     }
@@ -217,18 +228,30 @@ function ProductDetailPage() {
   const handleSubmitReview = async (e) => {
     e.preventDefault();
     if (!isAuthenticated) {
-      alert('Please login to review');
-      navigate('/login');
+      // alert('Please login to review');
+      // navigate('/login');
+      setPopupMessage("Please login to review.");
+      setPopupType("confirm");
+      setConfirmAction(() => async () => {
+        await navigate("/login");
+      })
+      setShowPopup(true);
       return;
     }
     if (!reviewRating) {
-      alert('Please select a rating');
+      // alert('Please select a rating');
+      setPopupMessage("Please select a rating.");
+      setPopupType("error");
+      setShowPopup(true);
       return;
     }
 
     const orderId = orderIdFromQuery;
     if (!orderId && !myReview) {
-      alert('You can only review after purchasing this product (open it from your order).');
+      // alert('You can only review after purchasing this product (open it from your order).');
+      setPopupMessage("You can only review after purchasing this product (open it from your order).");
+      setPopupType("error");
+      setShowPopup(true);
       return;
     }
 
@@ -241,7 +264,10 @@ function ProductDetailPage() {
           reviewText
         });
         if (res.success) {
-          alert('Review updated');
+          // alert('Review updated');
+          setPopupMessage("Review updated");
+          setPopupType("success");
+          setShowPopup(true);
         }
       } else {
         const res = await reviewService.createReview({
@@ -251,14 +277,20 @@ function ProductDetailPage() {
           reviewText
         });
         if (res.success) {
-          alert('Review created');
+          // alert('Review created');
+          setPopupMessage("Review created");
+          setPopupType("success");
+          setShowPopup(true);
         }
       }
 
       await fetchRatingAndReviews();
     } catch (err) {
       console.error(err);
-      alert(err.message || 'Failed to submit review');
+      // alert(err.message || 'Failed to submit review');
+      setPopupMessage(err.message);
+      setPopupType("error");
+      setShowPopup(true);
     } finally {
       setSubmittingReview(false);
     }
@@ -266,8 +298,13 @@ function ProductDetailPage() {
 
   const handleToggleWishlist = async () => {
     if (!isAuthenticated) {
-      alert('Please login to use wishlist');
-      navigate('/login');
+      // alert('Please login to use wishlist');
+      setPopupMessage("Please login to use wishlist");
+      setPopupType("confirm");
+      setConfirmAction(() => async () => {
+        await navigate("/login");
+      })
+      setShowPopup(true);
       return;
     }
     if (!product) return;
@@ -283,7 +320,10 @@ function ProductDetailPage() {
       }
     } catch (err) {
       console.error('Wishlist error:', err);
-      alert(err.message || 'Failed to update wishlist');
+      // error Popup
+      setPopupMessage(err.message);
+      setPopupType("error");
+      setShowPopup(true);
     } finally {
       setUpdatingWishlist(false);
     }
@@ -424,6 +464,8 @@ function ProductDetailPage() {
               show={showPopup}
               onClose={() => setShowPopup(false)}
               message={popupMessage}
+              type={popupType}
+              onConfirm={confirmAction}
             />
 
 

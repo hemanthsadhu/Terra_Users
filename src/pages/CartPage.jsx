@@ -32,7 +32,10 @@ function CartPage() {
       setUpdating(true);
       await updateQuantity(cartItemId, newQuantity);
     } catch (error) {
-      alert('Failed to update quantity');
+      // alert('Failed to update quantity');
+      setPopupMessage("Failed to update quantity");
+      setPopupType("error");
+      setShowPopup(true);
     } finally {
       setUpdating(false);
     }
@@ -64,16 +67,25 @@ function CartPage() {
   };
 
   const handleClearCart = async () => {
-    if (!confirm('Clear all items from cart?')) return;
+    setPopupMessage("Clear all items from cart?");
+    setPopupType("confirm");
+    setConfirmAction(() => async () => {
+      try {
+        setUpdating(true);
+        await clearCart();
+      } catch (error) {
+        // alert('Failed to clear cart');
+        setPopupMessage("Failed to clear cart");
+        setPopupType("error");
+        setShowPopup(true);
+      } finally {
+        setUpdating(false);
+      }
+    })
+    setShowPopup(true);
+    // if (!confirm('Clear all items from cart?')) return;
 
-    try {
-      setUpdating(true);
-      await clearCart();
-    } catch (error) {
-      alert('Failed to clear cart');
-    } finally {
-      setUpdating(false);
-    }
+
   };
 
   if (loading && !cart) {

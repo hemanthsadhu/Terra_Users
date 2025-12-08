@@ -5,6 +5,7 @@ import { FaRegCalendarCheck } from "react-icons/fa";
 import pic from "../assets/EmptyBookingpic.png";
 import Appoinment1 from "../assets/Appoinment1.png";
 import App2 from "../assets/Appointment2.png";
+import { Link } from "react-router-dom";
 
 // ----------------- MAIN COMPONENT -----------------
 const BookingPage = () => {
@@ -314,6 +315,14 @@ export const MyBookings = ({ currentPage, setCurrentPage, bookings }) => {
             {showAllPrevious ? "View Less" : "View All Previous"}
           </p>
         )}
+
+        {/* FIXED BOOK APPOINTMENT BUTTON */}
+        <button
+          onClick={() => setCurrentPage("book")}
+          className="bg-green-600 rounded w-50 text-center items-center ml-125 h-10 text-white mt-4 px-4 py-2 cursor-pointer"
+        >
+          Book Appointment
+        </button>
       </div>
     </div>
   );

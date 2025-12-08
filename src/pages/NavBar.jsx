@@ -296,7 +296,9 @@ function TerraNavbar() {
           )}
         </div>
       </div>
+  
     </header>
+    
   );
 }
 

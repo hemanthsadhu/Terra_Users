@@ -19,7 +19,7 @@ function OrderDetailsPage() {
 
 
 
-  
+
   const handleCancelOrder = () => {
     setPopupMessage("Are you sure you want to cancel this order?");
     setPopupType("confirm");
@@ -66,7 +66,10 @@ function OrderDetailsPage() {
       }
     } catch (error) {
       console.error('❌ Error fetching order:', error);
-      alert('Failed to load order details: ' + error.message);
+      // alert('Failed to load order details: ' + error.message);
+      setPopupMessage("Failed to load order details:  " + error.message);
+      setPopupType("error");
+      setShowPopup(true);
     } finally {
       setLoading(false);
     }
@@ -77,7 +80,10 @@ function OrderDetailsPage() {
   const handleReviewProduct = (item) => {
     if (!item?.productId) {
       console.error('❌ Missing productId for item:', item);
-      alert('Cannot review: Product information missing');
+      // alert('Cannot review: Product information missing');
+      setPopupMessage("Cannot review: Product information missing");
+      setPopupType("error");
+      setShowPopup(true);
       return;
     }
 

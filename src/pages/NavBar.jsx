@@ -303,25 +303,28 @@ function TerraNavbar() {
 
                     <hr className="my-2" />
 
-                  <button
-                    onClick={handleLogout}
-                    className="w-full flex items-center px-4 py-2 hover:bg-red-50 text-red-600"
-                  >
-                    <FaSignOutAlt className="mr-3" />
-                    Logout
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <Link
-              to="/login"
-              className="flex items-center space-x-2 bg-green-700 text-white px-4 py-2 rounded-full hover:bg-green-800 transition-colors"
-            >
-              <FaSignInAlt className="text-sm" />
-              <span className="hidden md:inline text-sm font-semibold">Login</span>
-            </Link>
-          )}
+                    <button
+                      onClick={handleLogout}
+                      className="w-full flex items-center px-4 py-2 hover:bg-red-50 text-red-600"
+                    >
+                      <FaSignOutAlt className="mr-3" />
+                      Logout
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                className="flex items-center space-x-2 bg-green-700 text-white px-4 py-2 rounded-full hover:bg-green-800 transition-colors"
+              >
+                <FaSignInAlt className="text-sm" />
+                <span className="hidden md:inline text-sm font-semibold">
+                  Login
+                </span>
+              </Link>
+            )}
+          </div>
         </div>
       </header>
       <div style={{ height: "42px" }}></div>

@@ -137,5 +137,6 @@ export default function WishlistPage() {
         )}
       </div>
     </div>
+    // This is dummy text
   );
 }

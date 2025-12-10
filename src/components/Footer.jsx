@@ -12,7 +12,7 @@ function Footer() {
             <h3 className="font-bold text-gray-900 mb-4 text-lg">About us</h3>
             <ul className="space-y-2">
               <li>
-                <Link to="/about" className="text-gray-700 hover:text-green-600 transition-colors">
+                <Link to="/" className="text-gray-700 hover:text-green-600 transition-colors">
                   About us
                 </Link>
               </li>

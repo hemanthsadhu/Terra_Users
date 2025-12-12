@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-
+import { FiEye, FiEyeOff } from "react-icons/fi";  
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false); 
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -81,14 +82,26 @@ const Login = () => {
                 className="border border-gray-300 rounded-full px-4 py-3 shadow-sm focus:outline-none focus:ring-4 focus:ring-green-200 focus:border-green-500 transition-all duration-200 disabled:opacity-50"
               />
 
-              <input
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={loading}
-                className="w-full border border-gray-300 rounded-full px-4 py-3 shadow-sm focus:outline-none focus:ring-4 focus:ring-green-200 focus:border-green-500 transition-all duration-200 disabled:opacity-50"
-              />
+            
+              <div className="relative w-full">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  disabled={loading}
+                  className="w-full border border-gray-300 rounded-full px-4 py-3 shadow-sm focus:outline-none focus:ring-4 focus:ring-green-200 focus:border-green-500 transition-all duration-200 disabled:opacity-50 pr-12"
+                />
+
+              
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-4 top-3 text-gray-500 hover:text-gray-700"
+                >
+                  {showPassword ? <FiEyeOff size={22} /> : <FiEye size={22} />}
+                </button>
+              </div>
 
               <Link 
                 to="/forgotpassword" 
@@ -121,6 +134,7 @@ const Login = () => {
               </p>
             </form>
           </div>
+
         </div>
       </div>
     </div>

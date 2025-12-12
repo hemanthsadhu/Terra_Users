@@ -10,6 +10,7 @@ function OrderDetailsPage() {
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState(false);
+  const [orderStatus, setOrderStatus] = useState();
   //Pop ups
 
   const [showPopup, setShowPopup] = useState(false);
@@ -61,6 +62,8 @@ function OrderDetailsPage() {
       console.log('📦 Order details response:', response);
       if (response.success) {
         setOrder(response.data);
+        setOrderStatus(response.data.orderStatus);
+        // console.log(orderStatus);
       } else {
         throw new Error(response.message || 'Failed to load order');
       }
@@ -92,7 +95,13 @@ function OrderDetailsPage() {
     console.log('🔗 Navigating to review page:', productPath);
 
     try {
-      navigate(productPath);
+      if (orderStatus === 'DELIVERED') {
+        navigate(productPath);
+      } else {
+        setPopupMessage("Product should be delivered before review.");
+        setPopupType("error");
+        setShowPopup(true);
+      }
     } catch (err) {
       console.error('❌ Navigation failed:', err);
       // Fallback to singular route

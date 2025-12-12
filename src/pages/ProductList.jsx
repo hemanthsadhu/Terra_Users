@@ -5,61 +5,75 @@ import { FaFilter, FaStar } from "react-icons/fa";
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
 
 function ProductList() {
+  // ------------------ STATE ------------------
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  
+
   const [products, setProducts] = useState([]);
+  const [originalProducts, setOriginalProducts] = useState([]);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [totalElements, setTotalElements] = useState(0);
-  
-  // Filters
-  const [priceRange, setPriceRange] = useState({ min: '', max: '' });
-  const [sortBy, setSortBy] = useState('');
 
-  // Get query params
-  const category = searchParams.get('category');
-  const searchQuery = searchParams.get('search');
+  // Filters
+  const [priceRange, setPriceRange] = useState({ min: "", max: "" });
+  const [sortBy, setSortBy] = useState("");
+
+  const category = searchParams.get("category");
+  const searchQuery = searchParams.get("search");
   const pageSize = 12;
 
   useEffect(() => {
-    fetchProducts();
-  }, [category, searchQuery, currentPage, sortBy]);
+    if (priceRange.min && priceRange.max) {
+      fetchProductsByPrice();
+    } else {
+      fetchProducts();
+    }
+  }, [category, searchQuery, currentPage]);
+
+  useEffect(() => {
+    if (priceRange.min === "" && priceRange.max === "") {
+      fetchProducts(); // reload default data
+    }
+  }, [priceRange]);
+
 
   const fetchProducts = async () => {
     try {
       setLoading(true);
       setError(null);
 
-      let url = '';
+      let url = "";
 
       if (searchQuery) {
-        url = `${BASE_URL}/api/search/products?query=${encodeURIComponent(searchQuery)}&page=${currentPage}&size=${pageSize}`;
+        url = `${BASE_URL}/api/search/products?query=${encodeURIComponent(
+          searchQuery
+        )}&page=${currentPage}&size=${pageSize}`;
       } else if (category) {
         url = `${BASE_URL}/api/search/category?category=${category}&page=${currentPage}&size=${pageSize}`;
       } else {
         url = `${BASE_URL}/api/products/featured?page=${currentPage}&size=${pageSize}`;
       }
 
-      console.log('🔍 Fetching:', url);
-      
       const response = await fetch(url);
       const result = await response.json();
 
-      console.log('📦 Response:', result);
-
       if (result.success) {
         const data = result.data;
+
         setProducts(data.content || []);
+        setOriginalProducts(data.content || []);
         setTotalPages(data.totalPages || 0);
         setTotalElements(data.totalElements || 0);
       } else {
-        throw new Error(result.message || 'Failed to fetch products');
+        throw new Error(result.message || "Failed to fetch products");
       }
     } catch (err) {
-      console.error('❌ Error:', err);
+      console.error(err);
       setError(err.message);
     } finally {
       setLoading(false);
@@ -68,6 +82,7 @@ function ProductList() {
 
   const handlePriceFilter = () => {
     if (priceRange.min && priceRange.max) {
+      setCurrentPage(0);
       fetchProductsByPrice();
     }
   };
@@ -77,37 +92,62 @@ function ProductList() {
       setLoading(true);
       setError(null);
 
-      const url = `${BASE_URL}/api/search/price-range?minPrice=${priceRange.min}&maxPrice=${priceRange.max}&page=${currentPage}&size=${pageSize}`;
-      
+      const url = `${BASE_URL}/api/search/price-range?minPrice=${priceRange.min
+        }&maxPrice=${priceRange.max}&page=${currentPage}&size=${pageSize}`;
+
       const response = await fetch(url);
       const result = await response.json();
 
       if (result.success) {
         const data = result.data;
+
         setProducts(data.content || []);
+        setOriginalProducts(data.content || []);
         setTotalPages(data.totalPages || 0);
         setTotalElements(data.totalElements || 0);
       }
     } catch (err) {
-      console.error('❌ Error:', err);
+      console.error(err);
       setError(err.message);
     } finally {
       setLoading(false);
     }
   };
 
+  useEffect(() => {
+    if (!sortBy) {
+      setProducts(originalProducts);
+      return;
+    }
+
+    let sorted = [...products];
+
+    if (sortBy === "price_low") {
+      sorted.sort((a, b) => a.price - b.price);
+    } else if (sortBy === "price_high") {
+      sorted.sort((a, b) => b.price - a.price);
+    } else if (sortBy === "name") {
+      sorted.sort((a, b) => a.name.localeCompare(b.name));
+    } else if (sortBy === "rating") {
+      sorted.sort((a, b) => b.rating - a.rating);
+    }
+
+    setProducts(sorted);
+  }, [sortBy, sortBy, priceRange]);
+
   const handlePageChange = (newPage) => {
     if (newPage >= 0 && newPage < totalPages) {
       setCurrentPage(newPage);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
-
+  
   const clearFilters = () => {
-    setPriceRange({ min: '', max: '' });
-    setSortBy('');
+    setPriceRange({ min: "", max: "" });
+    setSortBy("");
     setCurrentPage(0);
-    navigate('/products');
+    navigate("/products");
+    console.log("cleared..")
   };
 
   const getPageTitle = () => {
@@ -291,11 +331,10 @@ function ProductList() {
                               {[...Array(5)].map((_, i) => (
                                 <FaStar
                                   key={i}
-                                  className={`text-sm ${
-                                    i < Math.floor(product.rating)
-                                      ? 'text-yellow-400'
-                                      : 'text-gray-300'
-                                  }`}
+                                  className={`text-sm ${i < Math.floor(product.rating)
+                                    ? 'text-yellow-400'
+                                    : 'text-gray-300'
+                                    }`}
                                 />
                               ))}
                             </div>
@@ -355,11 +394,10 @@ function ProductList() {
                         <button
                           key={index}
                           onClick={() => handlePageChange(index)}
-                          className={`px-4 py-2 rounded-lg ${
-                            currentPage === index
-                              ? 'bg-green-600 text-white'
-                              : 'border border-gray-300 hover:bg-gray-50'
-                          }`}
+                          className={`px-4 py-2 rounded-lg ${currentPage === index
+                            ? 'bg-green-600 text-white'
+                            : 'border border-gray-300 hover:bg-gray-50'
+                            }`}
                         >
                           {index + 1}
                         </button>

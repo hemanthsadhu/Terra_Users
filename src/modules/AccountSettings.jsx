@@ -382,7 +382,10 @@ const AccountSettings = () => {
             {popupType === "deactivate" && (
               <>
                 <h3 className="font-semibold mb-4 text-red-600">
-                  Are you sure you want to deactivate?
+                  Once you deactivate your account, <br /> it cannot be recovered.
+                </h3>
+                <h3 className="font-semibold mb-4 text-red-600">
+                  Are you sure you want to deactivate? 
                 </h3>
                 <div className="flex justify-center gap-4">
                   <button

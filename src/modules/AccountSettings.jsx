@@ -25,7 +25,7 @@ const AccountSettings = () => {
   const [error, setError] = useState("");
 
   const cityOptions = {
-    Telangana: ["Hyderabad", "Warangal", "Nizamabad"],
+    Telangana: ["Hyderabad"],
     "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai"],
     Karnataka: ["Bangalore", "Mysore", "Mangalore"],
   };
@@ -277,8 +277,8 @@ const AccountSettings = () => {
               >
                 <option value="">Select Country</option>
                 <option value="India">India</option>
-                <option value="USA">USA</option>
-                <option value="UK">UK</option>
+                <option value="USA"></option>
+                <option value="UK"></option>
               </select>
             </div>
 
@@ -293,8 +293,8 @@ const AccountSettings = () => {
               >
                 <option value="">Select State</option>
                 <option value="Telangana">Telangana</option>
-                <option value="Tamil Nadu">Tamil Nadu</option>
-                <option value="Karnataka">Karnataka</option>
+                <option value="Tamil Nadu"> </option>
+                <option value="Karnataka"></option>
               </select>
             </div>
 

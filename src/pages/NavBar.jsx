@@ -28,7 +28,11 @@ function TerraNavbar() {
   const { isAuthenticated, user, logout } = useAuth();
   const { cartCount } = useCart(); // ✅ ADD THIS
   const navigate = useNavigate();
-  const userMenuRef = useRef(null);
+
+  // 🔧 FIX: Separate refs for desktop & mobile (original used one ref twice)
+  const userMenuRefDesktop = useRef(null); // 🔧 FIX (added)
+  const userMenuRefMobile = useRef(null);  // 🔧 FIX (added)
+
   const dropdownTimerRef = useRef(null);
 
   // ✅ MOBILE MENU STATE
@@ -37,7 +41,13 @@ function TerraNavbar() {
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
+      // 🔧 FIX: Correct outside click handling for desktop + mobile
+      if (
+        userMenuRefDesktop.current &&
+        !userMenuRefDesktop.current.contains(event.target) &&
+        userMenuRefMobile.current &&
+        !userMenuRefMobile.current.contains(event.target)
+      ) {
         setShowUserMenu(false);
       }
     };
@@ -46,17 +56,35 @@ function TerraNavbar() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // 🔧 FIX: Clear hover timer on unmount
+  useEffect(() => {
+    return () => {
+      if (dropdownTimerRef.current) {
+        clearTimeout(dropdownTimerRef.current);
+      }
+    };
+  }, []);
+
+  // 🔧 FIX: Prevent background scroll when mobile menu is open
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "auto";
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [menuOpen]);
+
   const handleSearch = (e) => {
     e.preventDefault();
     if (searchQuery.trim()) {
       navigate(`/products?search=${encodeURIComponent(searchQuery)}`); // ✅ KEEP ORIGINAL PATH
-      setMenuOpen(false); // ✅ Close mobile menu on search
+      setMenuOpen(false); // 🔧 FIX: close mobile menu on search
     }
   };
 
   const handleLogout = () => {
     try {
       setShowUserMenu(false);
+      setMenuOpen(false); // 🔧 FIX: close mobile menu on logout
       logout();
       setTimeout(() => {
         window.location.href = "/login"; // ✅ KEEP ORIGINAL PATH
@@ -72,6 +100,7 @@ function TerraNavbar() {
     navigate(url); // ✅ KEEP ORIGINAL NAVIGATION
     setHovered("");
     setMenuOpen(false); // ✅ Close mobile menu when category clicked
+    setOpenCategoryMobile(null); // 🔧 FIX: reset mobile accordion
   };
 
   const handleMouseEnter = (category) => {
@@ -138,10 +167,53 @@ function TerraNavbar() {
     );
   };
 
+  // ✅ NEW: Reusable user menu for desktop and mobile
+  const renderUserMenu = () => (
+    <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl py-2 z-50 border border-gray-200">
+      <div className="px-4 py-3 border-b border-gray-200">
+        <p className="text-sm font-semibold text-gray-800">{user?.fullName}</p>
+        <p className="text-xs text-gray-500 truncate">{user?.email}</p>
+      </div>
+
+      <Link
+        to="/usersdashboard"
+        onClick={() => setShowUserMenu(false)} // 🔧 FIX: close menu on nav
+        className="flex items-center px-4 py-2 hover:bg-green-50 text-gray-700"
+      >
+        <FaUser className="mr-3 text-green-600" /> My Profile
+      </Link>
+
+      <Link
+        to="/usersdashboard/myorders"
+        onClick={() => setShowUserMenu(false)} // 🔧 FIX
+        className="flex items-center px-4 py-2 hover:bg-green-50 text-gray-700"
+      >
+        <FaBox className="mr-3 text-green-600" /> My Orders
+      </Link>
+
+      <Link
+        to="/usersdashboard/accountsettings"
+        onClick={() => setShowUserMenu(false)} // 🔧 FIX
+        className="flex items-center px-4 py-2 hover:bg-green-50 text-gray-700"
+      >
+        <FaCog className="mr-3 text-green-600" /> Settings
+      </Link>
+
+      <hr className="my-2" />
+
+      <button
+        onClick={handleLogout}
+        className="w-full flex items-center px-4 py-2 hover:bg-red-50 text-red-600"
+      >
+        <FaSignOutAlt className="mr-3" /> Logout
+      </button>
+    </div>
+  );
+
   return (
     <>
       <header className="fixed top-0 left-0 w-full bg-[#9AE69A] flex flex-col md:flex-row items-center justify-between px-4 py-2 min-h-[54px] shadow-md z-50">
-        
+
         {/* ✅ MOBILE TOP BAR */}
         <div className="flex w-full items-center justify-between md:hidden">
           <button
@@ -151,17 +223,40 @@ function TerraNavbar() {
             {menuOpen ? <FaTimes /> : <FaBars />}
           </button>
 
-          <Link
-            to="/"
-            className="font-bold text-xl flex items-center gap-2"
-          >
+          <Link to="/" className="font-bold text-xl flex items-center gap-2">
             <img src="/navlogo.png" alt="Terra Logo" className="h-8 w-8" />
             TERRA
           </Link>
 
-          <button onClick={() => navigate(isAuthenticated ? "/cart" : "/cartNoLogin")}>
-            <FaShoppingCart className="text-2xl" />
-          </button>
+          {/* ✅ MOBILE USER ICON TOGGLE */}
+          {isAuthenticated ? (
+            <div className="relative" ref={userMenuRefMobile}>
+              <button
+                onClick={() => setShowUserMenu((prev) => !prev)}
+                className="flex items-center space-x-1"
+              >
+                {user?.profileImageUrl ? (
+                  <img
+                    src={user.profileImageUrl}
+                    alt={user.fullName}
+                    className="h-8 w-8 rounded-full object-cover"
+                  />
+                ) : (
+                  <FaUserCircle className="text-2xl text-gray-800" />
+                )}
+                {/* <FaChevronDown className="text-xs text-gray-600" /> */}
+              </button>
+
+              {showUserMenu && renderUserMenu()}
+            </div>
+          ) : (
+            <button
+              onClick={() => navigate("/login")}
+              className="bg-green-700 text-white px-3 py-1 rounded-full text-sm font-semibold"
+            >
+              Login
+            </button>
+          )}
         </div>
 
         {/* Logo + Brand Name */}
@@ -175,55 +270,29 @@ function TerraNavbar() {
 
         {/* Main Nav & Icons */}
         <div className="hidden md:flex flex-col md:flex-row flex-1 items-center justify-between w-full max-w-6xl">
-          
           {/* Navigation Links */}
           <nav className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-8 mb-2 md:mb-0 md:ml-10">
-            {/* Pets Dropdown */}
-            <div
-              className="relative group"
-              onMouseEnter={() => handleMouseEnter("PETS")}
-              onMouseLeave={handleMouseLeave}
-            >
-              <span className="flex items-center text-gray-800 font-semibold cursor-pointer hover:text-green-700 transition-colors py-2">
-                Pets <FaChevronDown className="ml-1 text-xs" />
-              </span>
-              {hovered === "PETS" && renderDropdownMenu("PETS")}
-            </div>
-
-            {/* Plants Dropdown */}
-            <div
-              className="relative group"
-              onMouseEnter={() => handleMouseEnter("PLANTS")}
-              onMouseLeave={handleMouseLeave}
-            >
-              <span className="flex items-center text-gray-800 font-semibold cursor-pointer hover:text-green-700 transition-colors py-2">
-                Plants <FaChevronDown className="ml-1 text-xs" />
-              </span>
-              {hovered === "PLANTS" && renderDropdownMenu("PLANTS")}
-            </div>
-
-            {/* Aquatic Dropdown */}
-            <div
-              className="relative group"
-              onMouseEnter={() => handleMouseEnter("AQUATIC")}
-              onMouseLeave={handleMouseLeave}
-            >
-              <span className="flex items-center text-gray-800 font-semibold cursor-pointer hover:text-green-700 transition-colors py-2">
-                Aquatic <FaChevronDown className="ml-1 text-xs" />
-              </span>
-              {hovered === "AQUATIC" && renderDropdownMenu("AQUATIC")}
-            </div>
+            {["PETS", "PLANTS", "AQUATIC"].map((key) => (
+              <div
+                key={key}
+                className="relative group"
+                onMouseEnter={() => handleMouseEnter(key)}
+                onMouseLeave={handleMouseLeave}
+              >
+                <span className="flex items-center text-gray-800 font-semibold cursor-pointer hover:text-green-700 transition-colors py-2">
+                  {CATEGORY_MAP[key].name}
+                  <FaChevronDown className="ml-1 text-xs" />
+                </span>
+                {hovered === key && renderDropdownMenu(key)}
+              </div>
+            ))}
 
             <button
-              onClick={() => { setOpen(true) }}
+              onClick={() => setOpen(true)}
               className="flex items-center text-gray-800 font-semibold cursor-pointer hover:text-green-700 transition-colors"
             >
               Contact Us
             </button>
-            <ContactModal
-              isOpen={open}
-              onClose={() => setOpen(false)}
-            />
           </nav>
 
           {/* Search and Icons */}
@@ -237,7 +306,6 @@ function TerraNavbar() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-[140px] sm:w-[180px] md:w-60 lg:w-[320px] bg-white text-gray-700 rounded-full pl-4 pr-10 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
               />
-              {/* ✅ SEARCH ICON */}
               {searchQuery === "" && (
                 <FaSearch className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-600" />
               )}
@@ -247,7 +315,7 @@ function TerraNavbar() {
             <button
               onClick={() => {
                 if (!isAuthenticated) {
-                  navigate("/wishlistNoLogin"); // 🔥 Show WishlistNoLogin
+                  navigate("/wishlistNoLogin");
                 } else {
                   navigate("/wishlist");
                 }
@@ -261,15 +329,14 @@ function TerraNavbar() {
             <button
               onClick={() => {
                 if (!isAuthenticated) {
-                  navigate("/cartNoLogin"); // 🔥 Show CartNoLogin page
+                  navigate("/cartNoLogin");
                 } else {
-                  navigate("/cart"); // 🔥 Show real cart
+                  navigate("/cart");
                 }
               }}
               className="relative"
             >
               <FaShoppingCart className="text-lg sm:text-xl md:text-2xl text-gray-800 hover:text-green-700 cursor-pointer transition-colors" />
-
               {isAuthenticated && cartCount > 0 && (
                 <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
                   {cartCount > 9 ? "9+" : cartCount}
@@ -279,9 +346,9 @@ function TerraNavbar() {
 
             {/* User Profile/Login Icon */}
             {isAuthenticated ? (
-              <div className="relative" ref={userMenuRef}>
+              <div className="relative" ref={userMenuRefDesktop}>
                 <button
-                  onClick={() => setShowUserMenu(!showUserMenu)}
+                  onClick={() => setShowUserMenu((prev) => !prev)}
                   className="flex items-center space-x-2 hover:bg-green-100 rounded-full p-2 transition-colors"
                 >
                   {user?.profileImageUrl ? (
@@ -293,58 +360,10 @@ function TerraNavbar() {
                   ) : (
                     <FaUserCircle className="text-2xl text-gray-800" />
                   )}
-                  <FaChevronDown className="text-xs text-gray-600" />
+                  {/* <FaChevronDown className="text-xs text-gray-600" /> */}
                 </button>
 
-                {showUserMenu && (
-                  <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl py-2 z-50 border border-gray-200">
-                    <div className="px-4 py-3 border-b border-gray-200">
-                      <p className="text-sm font-semibold text-gray-800">
-                        {user?.fullName}
-                      </p>
-                      <p className="text-xs text-gray-500 truncate">
-                        {user?.email}
-                      </p>
-                    </div>
-
-                    <Link
-                      to="/usersdashboard"
-                      onClick={() => setShowUserMenu(false)}
-                      className="flex items-center px-4 py-2 hover:bg-green-50 text-gray-700"
-                    >
-                      <FaUser className="mr-3 text-green-600" />
-                      My Profile
-                    </Link>
-
-                    <Link
-                      to="/usersdashboard/myorders"
-                      onClick={() => setShowUserMenu(false)}
-                      className="flex items-center px-4 py-2 hover:bg-green-50 text-gray-700"
-                    >
-                      <FaBox className="mr-3 text-green-600" />
-                      My Orders
-                    </Link>
-
-                    <Link
-                      to="/usersdashboard/accountsettings"
-                      onClick={() => setShowUserMenu(false)}
-                      className="flex items-center px-4 py-2 hover:bg-green-50 text-gray-700"
-                    >
-                      <FaCog className="mr-3 text-green-600" />
-                      Settings
-                    </Link>
-
-                    <hr className="my-2" />
-
-                    <button
-                      onClick={handleLogout}
-                      className="w-full flex items-center px-4 py-2 hover:bg-red-50 text-red-600"
-                    >
-                      <FaSignOutAlt className="mr-3" />
-                      Logout
-                    </button>
-                  </div>
-                )}
+                {showUserMenu && renderUserMenu()}
               </div>
             ) : (
               <Link
@@ -361,10 +380,12 @@ function TerraNavbar() {
         </div>
       </header>
 
+      {/* 🔧 FIX: ContactModal kept outside header to avoid z-index issues */}
+      <ContactModal isOpen={open} onClose={() => setOpen(false)} />
+
       {/* ✅ MOBILE MENU */}
       {menuOpen && (
         <div className="md:hidden mt-[64px] bg-white shadow-md rounded-lg p-4 space-y-4 w-full">
-
           {/* Mobile Search */}
           <form onSubmit={handleSearch} className="relative">
             <input
@@ -408,18 +429,21 @@ function TerraNavbar() {
                       {cat.subcategories.map((item, idx) => {
                         if (item.separator)
                           return <hr key={idx} className="my-2" />;
-
                         if (item.isHeader)
                           return (
-                            <div key={idx} className="text-sm font-semibold text-green-700 py-1">
+                            <div
+                              key={idx}
+                              className="text-sm font-semibold text-green-700 py-1"
+                            >
                               {item.label}
                             </div>
                           );
-
                         return (
                           <button
                             key={idx}
-                            onClick={() => handleCategoryClick(catKey, item.value)}
+                            onClick={() =>
+                              handleCategoryClick(catKey, item.value)
+                            }
                             className="w-full text-left py-2 hover:bg-green-50 rounded text-gray-700"
                           >
                             {item.label}
@@ -443,8 +467,8 @@ function TerraNavbar() {
           {/* Contact Us */}
           <button
             onClick={() => {
+              setOpen(true);
               setMenuOpen(false);
-              setTimeout(() => setOpen(true), 10);
             }}
             className="block w-full text-left font-semibold text-gray-800 py-2 hover:bg-green-50 rounded"
           >
@@ -471,34 +495,15 @@ function TerraNavbar() {
               className="flex items-center gap-2"
             >
               <FaShoppingCart className="text-xl" /> Cart
+              {isAuthenticated && cartCount > 0 && (
+                <span className="ml-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                  {cartCount > 9 ? "9+" : cartCount}
+                </span>
+              )}
             </button>
-
-            {isAuthenticated ? (
-              <button
-                onClick={() => {
-                  setMenuOpen(false);
-                  handleLogout();
-                }}
-                className="flex items-center gap-2 text-red-600 font-semibold"
-              >
-                <FaSignOutAlt /> Logout
-              </button>
-            ) : (
-              <button
-                onClick={() => {
-                  navigate("/login");
-                  setMenuOpen(false);
-                }}
-                className="flex items-center gap-2 bg-green-700 text-white px-3 py-2 rounded"
-              >
-                <FaSignInAlt /> Login
-              </button>
-            )}
           </div>
         </div>
       )}
-
-      <div style={{ height: "42px" }}></div>
     </>
   );
 }

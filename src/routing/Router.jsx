@@ -34,6 +34,7 @@ import WishlistNoLogin from "../components/WishlistNoLogin";
 import CartNoLogin from "../components/CartNoLogin";
 
 import BookingPage from "../bookings/BookingPage";
+import MyProfile from "../modules/MyProfile";
 
 const router = createBrowserRouter([
   {
@@ -222,7 +223,12 @@ const router = createBrowserRouter([
   {
     path: "/cartNoLogin",
     element: <CartNoLogin/>
+  },
+  {
+    path: "/profile",
+    element: <MyProfile/>
   }
+
 ]);
 
 export default router;

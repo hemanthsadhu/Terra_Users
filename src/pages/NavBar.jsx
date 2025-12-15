@@ -363,7 +363,56 @@ function TerraNavbar() {
                   {/* <FaChevronDown className="text-xs text-gray-600" /> */}
                 </button>
 
-                {showUserMenu && renderUserMenu()}
+                {/* User Dropdown Menu */}
+                {showUserMenu && (
+                  <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl py-2 z-50 border border-gray-200">
+                    <div className="px-4 py-3 border-b border-gray-200">
+                      <p className="text-sm font-semibold text-gray-800">
+                        {user?.fullName}
+                      </p>
+                      <p className="text-xs text-gray-500 truncate">
+                        {user?.email}
+                      </p>
+                    </div>
+
+                    <Link
+                      to="/profile"
+                      onClick={() => setShowUserMenu(false)}
+                      className="flex items-center px-4 py-2 hover:bg-green-50 text-gray-700"
+                    >
+                      <FaUser className="mr-3 text-green-600" />
+                      My Profile
+                    </Link>
+
+                    <Link
+                      to="/usersdashboard/myorders"
+                      onClick={() => setShowUserMenu(false)}
+                      className="flex items-center px-4 py-2 hover:bg-green-50 text-gray-700"
+                    >
+                      <FaBox className="mr-3 text-green-600" />
+                      My Orders
+                    </Link>
+
+                    <Link
+                      to="/usersdashboard/accountsettings"
+                      onClick={() => setShowUserMenu(false)}
+                      className="flex items-center px-4 py-2 hover:bg-green-50 text-gray-700"
+                    >
+                      <FaCog className="mr-3 text-green-600" />
+                      Settings
+                    </Link>
+
+                    <hr className="my-2" />
+
+                    <button
+                      onClick={handleLogout}
+                      className="w-full flex items-center px-4 py-2 hover:bg-red-50 text-red-600"
+                    >
+                      <FaSignOutAlt className="mr-3" />
+                      Logout
+                    </button>
+                  </div>
+                )}
               </div>
             ) : (
               <Link

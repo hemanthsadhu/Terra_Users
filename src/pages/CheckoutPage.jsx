@@ -100,11 +100,11 @@ function CheckoutPage() {
           setPopupType("success");
           setShowPopup(true);
 
+          // Navigate to confirmation page
+          navigate(`/order-confirmation/${response.data.id}`);
           // Clear cart
           await clearCart();
 
-          // Navigate to confirmation page
-          navigate(`/order-confirmation/${response.data.id}`);
         }
 
       } catch (error) {

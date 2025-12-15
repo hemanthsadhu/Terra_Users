@@ -25,7 +25,33 @@ const Faq = () => {
       { q: "What size would fit my pet?", a: "Please refer to the size chart provided on the product details page." },
       { q: "Do we customise?", a: "Yes, we do customise according to your pet’s needs." },
     ],
-    // ... rest of your faqData
+    [
+      { q: "How to measure my pet for clothing?", a: "Use a flexible measuring tape to measure around the chest, neck, and length from neck to tail." },
+      { q: "What if my pet is between sizes?", a: "We recommend sizing up for a more comfortable fit." },
+      { q: "Are the size charts accurate?", a: "Yes, our size charts are based on standard measurements." },
+    ],
+    [
+      { q: "How long does shipping take?", a: "Shipping typically takes 5-7 business days." },
+      { q: "Can I track my order?", a: "Yes, you will receive a tracking number once your order is shipped." },
+      { q: "Do you ship internationally?", a: "Currently, we only ship within the country." },
+    ],
+    [
+      { q: "What is your return policy?", a: "You can return products within 30 days of purchase." },
+      { q: "How do I initiate a return?", a: "Contact our customer service to start the return process." },
+      { q: "Can I exchange an item?", a: "Yes, exchanges are allowed within 30 days of purchase." },
+    ],
+    [
+      { q: "What payment methods do you accept?", a: "We accept credit cards, debit cards, UPI, and net banking." },
+      { q: "Is it safe to use my credit card on your site?", a: "Yes, we use secure encryption to protect your payment information." },
+      { q: "Can I pay on delivery?", a: "Currently, we do not offer cash on delivery." },
+      { q: "Do you offer installment payments?", a: "Yes, we offer EMI options for select credit cards." },
+    ],
+    [
+      { q: "Do you offer gift cards?", a: "Yes, we offer gift cards in various denominations." },
+      { q: "How can I redeem a coupon?", a: "You can enter the coupon code at checkout to redeem your discount." },
+      { q: "Are gift cards refundable?", a: "No, gift cards are non-refundable." },
+      { q: "Can I use multiple coupons on one order?", a: "Only one coupon can be applied per order." },
+    ]
   ];
 
   const questionBg = "bg-red-50 hover:bg-red-100";

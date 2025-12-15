@@ -45,7 +45,7 @@ function Footer() {
             {/* Desktop / Windows view - ORIGINAL CODE (unchanged) */}
             <ul className="space-y-2 hidden md:block">
               <li>
-                <Link to="/about" className="text-gray-700 hover:text-green-600 transition-colors">
+                <Link to="/" className="text-gray-700 hover:text-green-600 transition-colors">
                   About us
                 </Link>
               </li>

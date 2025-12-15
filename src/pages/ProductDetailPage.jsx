@@ -46,7 +46,6 @@ function ProductDetailPage() {
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState('description');
   const [addingToCart, setAddingToCart] = useState(false);
-  const [productInCart, setProductInCart] = useState(false);
 
   // reviews/rating state
   const [reviews, setReviews] = useState([]);
@@ -178,7 +177,6 @@ function ProductDetailPage() {
     try {
       setAddingToCart(true);
       await addToCart(product.id, quantity);
-      
       // setProductInCart(true);
       // Success Popup
       setPopupMessage("Product added to cart!");
@@ -213,16 +211,10 @@ function ProductDetailPage() {
     }
 
     try {
-      // console.log("add - to -cart")
-      // console.log(productInCart)
-      // if (productInCart) {
-        // navigate('/cart');
-      // } else {
-        setAddingToCart(true);
-        await addToCart(product.id, quantity);
-        // setProductInCart(true);
-        navigate('/cart');
-      // }
+      setAddingToCart(true);
+      await addToCart(product.id, quantity);
+      navigate('/cart');
+      
     } catch (error) {
       console.error('Error:', error);
       setPopupMessage("Failed to proceed. Please try again.");

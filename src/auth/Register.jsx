@@ -72,6 +72,26 @@ const Register = () => {
     return true;
   };
 
+
+  const validatePhone = (value) => {
+    const regex = /^[6-9]\d{9}$/; // Indian 10-digit mobile numbers
+    if (!regex.test(value)) {
+      setPhoneError("Enter a valid 10-digit mobile number");
+      return false;
+    }
+    setPhoneError("");
+    return true;
+  };
+
+  const handlePhoneChange = (e) => {
+    const value = e.target.value.replace(/\D/g, ""); // allow digits only
+    if (value.length <= 10) {
+      setPhoneNumber(value);
+      if (value.length === 10) validatePhone(value);
+      else setPhoneError("");
+    }
+  };
+
   const handleSendOtp = async () => {
     setMessage("");
     setIsError(false);
@@ -213,7 +233,7 @@ const Register = () => {
                   type="text"
                   placeholder="Phone (with country code, e.g. +919876543210)"
                   value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
+                  onChange={handlePhoneChange}
                   className="flex-1 border border-green-200 rounded-full px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-200"
                 />
                 <button
@@ -299,9 +319,8 @@ const Register = () => {
 
               {message && (
                 <p
-                  className={`text-sm text-center ${
-                    isError ? "text-red-500" : "text-green-600"
-                  }`}
+                  className={`text-sm text-center ${isError ? "text-red-500" : "text-green-600"
+                    }`}
                 >
                   {message}
                 </p>

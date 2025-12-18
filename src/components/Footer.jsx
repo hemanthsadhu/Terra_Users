@@ -7,7 +7,7 @@ import {
   FaPhone,
   FaEnvelope,
   FaMapMarkerAlt,
-  FaChevronDown // ✅ NEW: Chevron icon added to replace + and -
+  FaChevronDown 
 } from 'react-icons/fa';
 
 function Footer() {
@@ -21,7 +21,7 @@ function Footer() {
   };
 
   return (
-    <footer className="bg-[#F5E6D3] w-full relative z-10">
+    <footer className="bg-[#F5E6D3] w-full relative ">
       <div className="max-w-7xl mx-auto px-4 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
 
@@ -29,12 +29,12 @@ function Footer() {
           <div>
             {/* ✅ UPDATED: Changed h3 click behavior to support accordion (mobile only) */}
             <h3
-              className="font-bold text-gray-900 mb-4 text-lg cursor-pointer md:cursor-default flex justify-between items-center"
+              className="font-bold text-gray-900 mb-4 text-lg cursor-pointer md:cursor-default flex justify-between items-center z-40"
               onClick={() => toggleSection('about')} // ✅ NEW: Mobile dropdown click handler
             >
               About us
 
-              {/* ✅ NEW: Replaced + / − with chevron icon */}
+              {/* */}
               <FaChevronDown
                 className={`md:hidden transition-transform duration-300 ${
                   openSection === 'about' ? 'rotate-180' : 'rotate-0'
@@ -128,7 +128,7 @@ function Footer() {
             >
               Consumer policy
 
-              {/* ✅ NEW: Chevron icon instead of + / − */}
+              {/* ✅ NEW: Chevron icon */}
               <FaChevronDown
                 className={`md:hidden transition-transform duration-300 ${
                   openSection === 'policy' ? 'rotate-180' : 'rotate-0'
@@ -173,7 +173,7 @@ function Footer() {
             >
               Shop by Categories
 
-              {/* ✅ NEW: Chevron icon instead of + / − */}
+              {/* ✅ NEW: Chevron icon */}
               <FaChevronDown
                 className={`md:hidden transition-transform duration-300 ${
                   openSection === 'categories' ? 'rotate-180' : 'rotate-0'

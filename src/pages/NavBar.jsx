@@ -428,6 +428,7 @@ function TerraNavbar() {
           </div>
         </div>
       </header>
+      <div className="mt-10 md:mt-[40px]" />
 
       {/* 🔧 FIX: ContactModal kept outside header to avoid z-index issues */}
       <ContactModal isOpen={open} onClose={() => setOpen(false)} />
@@ -551,6 +552,7 @@ function TerraNavbar() {
               )}
             </button>
           </div>
+          
         </div>
       )}
     </>

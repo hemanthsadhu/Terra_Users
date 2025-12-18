@@ -176,7 +176,7 @@ function TerraNavbar() {
       </div>
 
       <Link
-        to="/usersdashboard"
+        to="/profile"
         onClick={() => setShowUserMenu(false)} // 🔧 FIX: close menu on nav
         className="flex items-center px-4 py-2 hover:bg-green-50 text-gray-700"
       >

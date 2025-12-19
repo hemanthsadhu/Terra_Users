@@ -77,14 +77,14 @@ export default function Userdashboard() {
 
   return (
     <div
-      style={{
-        backgroundImage: 'url("/mainbg.jpg")',
-        backgroundRepeat: "no-repeat",
-        backgroundSize: "cover",
-        minHeight: "100vh",
-        width: "100%",
-      }}
-      className="font-sans min-h-screen w-full"
+      // style={{
+      //   backgroundImage: 'url("/mainbg.jpg")',
+      //   backgroundRepeat: "no-repeat",
+      //   backgroundSize: "cover",
+      //   minHeight: "100vh",
+      //   width: "100%",
+      // }}
+      className="font-sans min-h-screen w-full  bg-linear-to-br from-green-50 via-green-100 to-green-200"
     >
       <main className="flex flex-row min-h-[80vh]">
         <section className="flex-1 p-5 flex flex-col">

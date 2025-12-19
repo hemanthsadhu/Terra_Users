@@ -50,7 +50,10 @@ function MyOrder() {
 
   if (orders.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-20">
+      // <div className="flex flex-col items-center justify-center bg-gradient-to-br from-green-50 via-green-100 to-green-200 py-20">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-linear-to-br from-green-50 to-green-200 ">
+
+
         <FaBox className="text-6xl text-gray-300 mb-4" />
         <h2 className="text-2xl font-bold text-gray-800 mb-2">No Orders Yet</h2>
         <p className="text-gray-600 mb-6">Start shopping to see your orders here!</p>

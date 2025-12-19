@@ -60,51 +60,60 @@ const Carousel = () => {
     }, [currentIndex]);
 
     return (
-        <div className="relative w-full h-full z-10">
-            <div className="w-full h-full flex overflow-hidden">
-                <div
-                    className="flex transition-transform duration-500 ease-in-out h-full"
-                    style={{
-                        transform: `translateX(-${currentIndex * 100}%)`,
-                    }}
-                >
-                    {images.map((image, index) => (
-                        <div key={index} className="w-full flex lg:gap-10 items-center flex-shrink-0 h-full">
-                            {/* Text content */}
-                            <div className="flex lg:w-1/2 flex-col justify-center bg-opacity-50 text-white p-4 h-full">
-                                <h2 className="text-2xl sm:text-3xl font-semibold">{image.content}</h2>
-                                <p className="flex items-center gap-2 py-4">
-                                    <RiLogoutCircleLine className="text-2xl" />
-                                    {image.subcontent}
-                                </p>
-                            </div>
+       <div className="relative w-full h-full z-10">
+      <div className="w-full h-full overflow-hidden">
+        <div
+          className="flex transition-transform duration-500 ease-in-out h-full"
+          style={{ transform: `translateX(-${currentIndex * 100}%)` }}
+        >
+          {images.map((image, index) => (
+            <div
+              key={index}
+              className="
+                w-full flex-shrink-0
+                flex flex-col lg:flex-row
+                lg:gap-10
+                h-full
+              "
+            >
+              {/* IMAGE — mobile fixed height, desktop original */}
+              <div className="order-1 lg:order-2 w-full lg:w-1/2 h-[260px] sm:h-[320px] lg:h-full overflow-hidden rounded-xl">
+                <img
+                  src={image.src}
+                  alt=""
+                  className="w-full h-full object-cover"
+                />
+              </div>
 
-                            {/* Image content */}
-                            <div className="w-1/2 h-full flex-shrink-0 rounded-xl overflow-hidden">
-                                <img
-                                    src={image.src}
-                                    alt=""
-                                    className="w-full h-full object-cover"
-                                />
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </div>
+              {/* CONTENT — mobile centered, desktop original */}
+              <div className="order-2 lg:order-1 flex lg:w-1/2 flex-col justify-center text-white p-5 lg:p-4 text-center lg:text-left">
+                <h2 className="text-xl sm:text-2xl lg:text-3xl font-semibold">
+                  {image.content}
+                </h2>
 
-            {/* Progress bars */}
-            <div className="absolute -bottom-5 left-0 right-0 flex justify-center space-x-2">
-                {progress.map((barProgress, index) => (
-                    <div
-                        key={index}
-                        className="h-1 w-15 transition-all duration-500 ease-in-out"
-                        style={{
-                            backgroundColor: currentIndex === index ? 'white' : 'gray',
-                        }}
-                    ></div>
-                ))}
+                <p className="flex justify-center lg:justify-start items-center gap-2 py-4 text-sm sm:text-base">
+                  <RiLogoutCircleLine className="text-2xl" />
+                  {image.subcontent}
+                </p>
+              </div>
             </div>
+          ))}
         </div>
+      </div>
+
+      {/* Progress bars unchanged */}
+      <div className="absolute -bottom-5 left-0 right-0 flex justify-center space-x-2">
+        {progress.map((_, index) => (
+          <div
+            key={index}
+            className="h-1 w-15 transition-all duration-500 ease-in-out"
+            style={{
+              backgroundColor: currentIndex === index ? "white" : "gray",
+            }}
+          />
+        ))}
+      </div>
+    </div>
     );
 };
 

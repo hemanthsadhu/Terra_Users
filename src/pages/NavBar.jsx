@@ -212,10 +212,10 @@ function TerraNavbar() {
 
   return (
     <>
-      <header className="fixed top-0 left-0 w-full bg-[#9AE69A] flex flex-col md:flex-row items-center justify-between px-4 py-2 min-h-[54px] shadow-md z-50">
+      <header className="fixed top-0 left-0 w-full bg-[#9AE69A] flex flex-col lg:flex-row items-center justify-between px-4 py-2 min-h-[54px] shadow-md z-50">
 
         {/* ✅ MOBILE TOP BAR */}
-        <div className="flex w-full items-center justify-between md:hidden">
+        <div className="flex w-full items-center justify-between lg:hidden">
           <button
             onClick={() => setMenuOpen((prev) => !prev)}
             className="text-2xl p-2"
@@ -262,16 +262,16 @@ function TerraNavbar() {
         {/* Logo + Brand Name */}
         <Link
           to="/"
-          className="hidden md:flex font-bold text-2xl flex items-center gap-2 mb-2 md:mb-0"
+          className="hidden lg:flex font-bold text-2xl flex items-center gap-2 mb-2 lg:mb-0"
         >
           <img src="/navlogo.png" alt="Terra Logo" className="h-8 w-8" />
           TERRA
         </Link>
 
         {/* Main Nav & Icons */}
-        <div className="hidden md:flex flex-col md:flex-row flex-1 items-center justify-between w-full max-w-6xl">
+        <div className="hidden lg:flex flex-col md:flex-row flex-1 items-center justify-between w-full max-w-6xl">
           {/* Navigation Links */}
-          <nav className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-8 mb-2 md:mb-0 md:ml-10">
+          <nav className="flex flex-col lg:flex-row space-y-2 lg:space-y-0 lg:space-x-8 mb-2 lg:mb-0 lg:ml-10">
             {["PETS", "PLANTS", "AQUATIC"].map((key) => (
               <div
                 key={key}
@@ -304,7 +304,7 @@ function TerraNavbar() {
                 placeholder="Search products..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-[140px] sm:w-[180px] md:w-60 lg:w-[320px] bg-white text-gray-700 rounded-full pl-4 pr-10 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
+                className="w-[140px] sm:w-[180px] lg:w-60 xl:w-[320px] bg-white text-gray-700 rounded-full pl-4 pr-10 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
               />
               {searchQuery === "" && (
                 <FaSearch className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-600" />
@@ -322,7 +322,7 @@ function TerraNavbar() {
               }}
               className="relative"
             >
-              <FaHeart className="text-lg sm:text-xl md:text-2xl text-gray-800 hover:text-red-500 cursor-pointer transition-colors" />
+              <FaHeart className="text-lg sm:text-xl lg:text-2xl text-gray-800 hover:text-red-500 cursor-pointer transition-colors" />
             </button>
 
             {/* Cart Icon with Badge */}
@@ -336,7 +336,7 @@ function TerraNavbar() {
               }}
               className="relative"
             >
-              <FaShoppingCart className="text-lg sm:text-xl md:text-2xl text-gray-800 hover:text-green-700 cursor-pointer transition-colors" />
+              <FaShoppingCart className="text-lg sm:text-xl lg:text-2xl text-gray-800 hover:text-green-700 cursor-pointer transition-colors" />
               {isAuthenticated && cartCount > 0 && (
                 <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
                   {cartCount > 9 ? "9+" : cartCount}
@@ -420,7 +420,7 @@ function TerraNavbar() {
                 className="flex items-center space-x-2 bg-green-700 text-white px-4 py-2 rounded-full hover:bg-green-800 transition-colors"
               >
                 <FaSignInAlt className="text-sm" />
-                <span className="hidden md:inline text-sm font-semibold">
+                <span className="hidden lg:inline text-sm font-semibold">
                   Login
                 </span>
               </Link>
@@ -428,14 +428,14 @@ function TerraNavbar() {
           </div>
         </div>
       </header>
-      <div className="mt-10 md:mt-[40px]" />
+      <div className="mt-10 lg:mt-[40px]" />
 
       {/* 🔧 FIX: ContactModal kept outside header to avoid z-index issues */}
       <ContactModal isOpen={open} onClose={() => setOpen(false)} />
 
       {/* ✅ MOBILE MENU */}
       {menuOpen && (
-        <div className="md:hidden mt-[64px] bg-white shadow-md rounded-lg p-4 space-y-4 w-full">
+        <div className="lg:hidden mt-[64px] bg-white shadow-md rounded-lg p-4 space-y-4 w-full">
           {/* Mobile Search */}
           <form onSubmit={handleSearch} className="relative">
             <input

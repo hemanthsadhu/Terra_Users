@@ -81,7 +81,7 @@ const LandingPage = () => {
                     className="w-[95%] px-4 py-5 transition-all mx-auto"
                     style={{ backgroundImage: `url(${landing_bg})` }}
                 >
-                    <div className="w-full max-w-[1200px] mx-auto h-[55vh] md:h-[65vh] lg:h-[70vh] px-2">
+                    <div className=" w-full max-w-[1200px] mx-auto px-2 h-[420px] sm:h-[480px]  md:h-[460px] lg:h-[70vh]">
                         <Carousel />
                     </div>
                 </section>
@@ -270,7 +270,7 @@ const LandingPage = () => {
                     </section>
 
 
-                <br /><br /><br />
+                <br />
             </section>
         </>
     );

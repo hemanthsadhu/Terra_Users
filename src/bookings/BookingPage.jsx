@@ -55,7 +55,7 @@ export default BookingPage;
 // ----------------- EMPTY BOOKING -----------------
 export const EmptyBooking = ({ currentPage, setCurrentPage }) => (
   <div
-    className={`flex flex-col justify-center items-center min-h-screen p-6 ${
+    className={`flex flex-col justify-center items-center min-h-screen  bg-linear-to-br from-green-50 via-green-100 to-green-200 p-6 ${
       currentPage !== "empty" ? "hidden" : ""
     }`}
   >
